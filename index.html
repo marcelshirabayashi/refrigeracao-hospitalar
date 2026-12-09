@@ -130,7 +130,6 @@ h1{font-size:clamp(32px,4.6vw,48px);text-wrap:balance}
 .iso h3{font-size:21px;margin-bottom:6px}.iso ol,.iso ul{margin:0 0 8px;padding-left:22px}.iso li{margin:4px 0}
 .iso .rk{color:var(--hot);font-weight:700}
 </style>
-
 <style>
 .ctabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px}
 .ctabs button{flex:none;font:600 15px Barlow,sans-serif;min-height:44px;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
@@ -178,7 +177,7 @@ h1{font-size:clamp(32px,4.6vw,48px);text-wrap:balance}
   <h2 style="font-size:clamp(28px,3.4vw,40px);margin-bottom:6px">Guia do multímetro</h2>
   <p style="color:var(--mut);margin:0 0 12px;max-width:70ch">Escolha a medida: o desenho mostra onde girar o seletor, em quais furos ligar os cabos e onde encostar as pontas.</p>
   <div class="mtabs" id="mtabs" role="tablist"></div>
-  <div class="mmwrap"><div id="mmA"></div><div id="mmB"></div><div class="mmtxt panel"><div class="hrow" style="justify-content:flex-end"><button class="say" data-src="#mmT"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Ouvir</span></button></div><div id="mmT"></div></div></div>
+  <div class="mmwrap"><div id="mmA"></div><div id="mmB"></div><div class="mmtxt panel"><div class="hrow" style="justify-content:flex-end"><button class="x" id="shb">← Voltar</button><button class="say" data-src="#mmT"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Ouvir</span></button></div><div id="mmT"></div></div></div>
 </section>
 <section class="band" id="ferramentas">
   <h2 style="font-size:clamp(28px,3.4vw,40px);margin-bottom:12px">Caixa de ferramentas</h2>
@@ -224,6 +223,8 @@ h1{font-size:clamp(32px,4.6vw,48px);text-wrap:balance}
 </style>
 <div id="sheet" hidden role="dialog" aria-modal="true"></div>
 <style>
+.bk{opacity:.94;position:fixed;left:10px;top:calc(10px + env(safe-area-inset-top,0px));z-index:40;height:44px;padding:0 16px;border-radius:999px;border:0;background:var(--ink);color:var(--bg);font:700 17px Barlow,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer}
+.bk[hidden]{display:none}
 .fab{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:40;width:60px;height:60px;border-radius:50%;border:0;background:var(--ink);color:var(--bg);display:grid;place-items:center;box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer}
 #srch{position:fixed;inset:0;z-index:60;background:var(--bg);overflow-y:auto}
 .sbar{position:sticky;top:0;background:var(--bg);display:flex;gap:8px;padding:12px max(4vw,16px);border-bottom:1px solid var(--line)}
@@ -243,6 +244,7 @@ h1{font-size:clamp(32px,4.6vw,48px);text-wrap:balance}
 .ecb{display:grid;grid-template-columns:72px minmax(0,1fr);gap:8px;align-items:center;text-align:left;padding:8px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;font:15px/1.3 Barlow,sans-serif}
 .ecb b{display:block;font-size:16px}.ecb small{color:var(--mut);font-size:13px}
 </style>
+<button class="bk" id="bk" hidden aria-label="Voltar à tela anterior">← Voltar</button>
 <button class="fab" id="fab" aria-label="Pesquisar"><svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M15.5 15.5L21 21" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button>
 <div id="srch" hidden role="dialog" aria-modal="true" aria-label="Pesquisar"><div class="sbar"><input id="sq" type="search" placeholder="Pesquisar peça, falha, código, ferramenta…" autocomplete="off"><button class="x" id="sx">Fechar ✕</button></div><div id="sres"></div></div>
 
@@ -614,16 +616,16 @@ function say(btn){const was=sayBtn===btn;stopSay();if(was)return;
 document.addEventListener('click',e=>{const b=e.target.closest('.say');if(b){e.preventDefault();e.stopPropagation();say(b)}},true);
 let FK=null;
 function openF(k,m){FK=k;const c=EC[k],f=FT[k];let i=Math.max(0,f.t.findIndex(t=>t.m===m));const sh=$('#sheet');
- const body=()=>{const t=f.t[i];let h='<div class="shh"><h2>'+esc(c[0])+'</h2><span style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end"><button class="say" data-src="#sheet .shin"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Ouvir</span></button><button class="x" id="shx" aria-label="Fechar">Fechar ✕</button></span></div><p class="lead2">'+esc(c[1])+'</p>';
+ const body=()=>{const t=f.t[i];let h='<div class="shh"><h2>'+esc(c[0])+'</h2><span style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end"><button class="x" id="shb">← Voltar</button><button class="say" data-src="#sheet .shin"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Ouvir</span></button><button class="x" id="shx" aria-label="Fechar">Fechar ✕</button></span></div><p class="lead2">'+esc(c[1])+'</p>';
   if(f.t.length){h+='<h3 class="sh3">Testes</h3><div class="mtabs">'+f.t.map((x,j)=>'<button data-j="'+j+'" aria-selected="'+(j===i)+'">'+esc(MM[x.m].n)+'</button>').join('')+'</div>';
    const M=MM[t.m];h+='<span class="st" style="background:'+(M.on?'#fbd5cc;color:#7a1d08':'#d4f0d6;color:#14501c')+'">'+(M.on?'Equipamento LIGADO':'Equipamento DESLIGADO e bloqueado')+'</span><div class="mmwrap2"><div>'+mmSVG(t.m)+'</div><div>'+compSVG(k,t)+'</div></div>';
    const st=PRE[M.on].concat([SET[t.m]],t.s);h+='<ol class="ps">'+st.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ol><div class="okb"><b>Leitura</b><p>'+esc(t.ok)+'</p></div>'}
   else h+='<div class="mmwrap2 one"><div>'+compSVG(k)+'</div></div><p class="lead2">Esta peça não se testa com multímetro: siga a manutenção abaixo.</p>';
   h+='<h3 class="sh3">Manutenção</h3><ol class="ps">'+f.mn.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ol>';sh.innerHTML='<div class="shin">'+h+'</div>'};
  body();sh.hidden=false;document.body.style.overflow='hidden';sh.scrollTop=0;
- sh.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='shx'){closeF();return}if(b.dataset.j!=null){i=+b.dataset.j;body()}}}
+ sh.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='shb'){history.back();return}if(b.id==='shx'){closeSh();return}if(b.dataset.j!=null){i=+b.dataset.j;body()}}}
 function closeF(){stopSay();MINI=null;$('#sheet').hidden=true;document.body.style.overflow='';FK=null}
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&FK)closeF()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&FK)closeSh()});
 const SPLITS=['split','pisoteto','cassete'];
 const CODES={
 'LG':{how:'No split de parede o código aparece piscando: cada LED pisca o número de vezes de um dígito (ex.: o primeiro LED pisca 5 vezes = CH05). Em piso-teto e cassete aparece no display ou no controle com fio.',l:[
@@ -683,7 +685,7 @@ function openPart(k){const p=cur.parts[k];if(!p)return;FK='part';const id=cur.id
  const pb=(PROB[id]||[]).map((x,i)=>[x,i]).filter(([x])=>(x.k||[]).includes(k));const el=PE[id+'.'+k]||PE[k]||[];
  const tl=[...new Set(pb.flatMap(([x])=>PF[x.t]||[]))];const cds=SPLITS.includes(id)?Object.entries(CODES).flatMap(([b,v])=>v.l.filter(x=>x.k.includes(k)).map(x=>[b,x])):[];
  const T=[['o','O que faz',1],['m','Manutenção',mn.length],['p','Problemas e falhas',pb.length],['e','Parte elétrica',el.length],['f','Ferramentas',tl.length],['c','Códigos de erro',cds.length]].filter(t=>t[2]);
- let h='<div class="shh"><h2>'+esc(p[0])+'</h2><span style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end"><button class="say" data-src="#sheet .shin">'+SPKI+'<span>Ouvir</span></button><button class="x" id="shx" aria-label="Fechar">Fechar ✕</button></span></div><p class="lead2">'+esc(cur.name)+' · toque nos tópicos para mostrar ou esconder</p>';
+ let h='<div class="shh"><h2>'+esc(p[0])+'</h2><span style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end"><button class="x" id="shb">← Voltar</button><button class="say" data-src="#sheet .shin">'+SPKI+'<span>Ouvir</span></button><button class="x" id="shx" aria-label="Fechar">Fechar ✕</button></span></div><p class="lead2">'+esc(cur.name)+' · toque nos tópicos para mostrar ou esconder</p>';
  h+='<div class="mini"><canvas id="minic" aria-label="Desenho 3D de '+esc(p[0])+'"></canvas><span class="mtag">Imagem da peça girando</span></div>';
  h+='<div class="chips" role="group" aria-label="Tópicos">'+T.map(t=>'<button class="chip" data-t="'+t[0]+'" aria-pressed="true">'+t[1]+'</button>').join('')+'</div>';
  h+='<section data-sec="o"><h3 class="sh3">O que faz</h3><p>'+esc(p[1])+'</p></section>';
@@ -694,16 +696,16 @@ function openPart(k){const p=cur.parts[k];if(!p)return;FK='part';const id=cur.id
  if(cds.length)h+='<section data-sec="c"><h3 class="sh3">Códigos de erro ligados a esta peça</h3><div class="cgrid">'+cds.map(([b,x])=>codeHTML(b,x)).join('')+'</div></section>';
  sh.innerHTML='<div class="shin">'+h+'</div>';sh.hidden=false;document.body.style.overflow='hidden';sh.scrollTop=0;
  MINI={c:$('#minic'),list:(parts[k]||[]).slice(),th:.6};requestAnimationFrame(miniDraw);
- sh.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='shx'){closeF();return}
+ sh.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='shb'){history.back();return}if(b.id==='shx'){closeSh();return}
   if(b.classList.contains('chip')){const on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',on);sh.querySelector('[data-sec="'+b.dataset.t+'"]').hidden=!on;return}
   if(b.dataset.ec){MINI=null;openF(b.dataset.ec);return}if(b.dataset.prob){gotoProb(b.dataset.prob);return}}}
-function gotoProb(t){closeF();let id=cur.id,i=(PROB[id]||[]).findIndex(x=>x.t===t);if(i<0){for(const k of Object.keys(PROB)){const j=PROB[k].findIndex(x=>x.t===t);if(j>=0&&(SPLITS.includes(k)||i<0)){id=k;i=j;if(SPLITS.includes(k))break}}}if(i<0)return;if(cur.id!==id){location.hash=id;load(id)}
+function gotoProb(t){closeF();let id=cur.id,i=(PROB[id]||[]).findIndex(x=>x.t===t);if(i<0){for(const k of Object.keys(PROB)){const j=PROB[k].findIndex(x=>x.t===t);if(j>=0&&(SPLITS.includes(k)||i<0)){id=k;i=j;if(SPLITS.includes(k))break}}}if(i<0)return;goEq(id);
  const d=document.querySelectorAll('#plist details')[i];if(d){d.open=true;d.scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'})}}
 let CB='LG';
 function renderCodes(){$('#ctabs').innerHTML=Object.keys(CODES).map(b=>'<button role="tab" data-b="'+esc(b)+'" aria-selected="'+(b===CB)+'">'+esc(b)+'</button>').join('');$('#chow').textContent=CODES[CB].how;$('#clist').innerHTML=CODES[CB].l.map(x=>codeHTML(CB,x)).join('')}
 const norm=s=>String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
 let IDX=null;
-function buildIdx(){IDX=[];EQ.forEach(e=>{Object.entries(e.parts).forEach(([k,p])=>IDX.push({t:'Peça · '+e.name,n:p[0],d:p[1],go:()=>{if(cur.id!==e.id){location.hash=e.id;load(e.id)}openPart(k)}}));(PROB[e.id]||[]).forEach((x,i)=>IDX.push({t:'Problema · '+e.name,n:x.t,d:x.sin+' '+x.cau+' '+x.p.join(' '),go:()=>{closeS();if(cur.id!==e.id){location.hash=e.id;load(e.id)}const d=document.querySelectorAll('#plist details')[i];if(d){d.open=true;d.scrollIntoView({block:'start'})}}}));IDX.push({t:'Equipamento',n:e.name,d:e.how.join(' '),go:()=>{closeS();location.hash=e.id;load(e.id);window.scrollTo(0,0)}})});
+function buildIdx(){IDX=[];EQ.forEach(e=>{Object.entries(e.parts).forEach(([k,p])=>IDX.push({t:'Peça · '+e.name,n:p[0],d:p[1],go:()=>{goEq(e.id);openPart(k)}}));(PROB[e.id]||[]).forEach((x,i)=>IDX.push({t:'Problema · '+e.name,n:x.t,d:x.sin+' '+x.cau+' '+x.p.join(' '),go:()=>{closeS();goEq(e.id);const d=document.querySelectorAll('#plist details')[i];if(d){d.open=true;d.scrollIntoView({block:'start'})}}}));IDX.push({t:'Equipamento',n:e.name,d:e.how.join(' '),go:()=>{closeS();goEq(e.id);window.scrollTo(0,0)}})});
  Object.entries(EC).forEach(([k,c])=>IDX.push({t:'Parte elétrica',n:c[0],d:c[1]+' '+c[2],go:()=>openF(k)}));
  Object.entries(MM).forEach(([k,m])=>IDX.push({t:'Multímetro',n:m.n+' ('+m.sym+')',d:m.usa+' '+m.onde,go:()=>{closeS();mmShow(k);$('#multimetro').scrollIntoView({block:'start'})}}));
  Object.entries(TL).forEach(([k,x])=>IDX.push({t:'Ferramenta',n:x[0],d:x[1],go:()=>{closeS();$('#ferramentas').scrollIntoView({block:'start'})}}));
@@ -922,12 +924,12 @@ renderCodes();$('#blist').innerHTML=BRANDS.map(b=>'<tr><td>'+esc(b[0])+'</td><td
 $('#ctabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){CB=b.dataset.b;renderCodes()}});
 $('#clist').addEventListener('click',e=>{const b=e.target.closest('.lnk');if(!b)return;if(b.dataset.prob)gotoProb(b.dataset.prob);else if(b.dataset.ec)openF(b.dataset.ec)});
 $('#fab').onclick=openS;$('#sx').onclick=closeS;$('#sq').addEventListener('input',runS);
-$('#sres').addEventListener('click',e=>{const s=e.target.closest('.sug');if(s){$('#sq').value=s.textContent;runS();return}const b=e.target.closest('.sr');if(!b)return;const r=IDX[+b.dataset.i];closeS();r.go()});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#srch').hidden)closeS()});
+$('#sres').addEventListener('click',e=>{const s=e.target.closest('.sug');if(s){$('#sq').value=s.textContent;runS();return}const b=e.target.closest('.sr');if(!b)return;const r=IDX[+b.dataset.i];srchGo(r)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#srch').hidden)closeSrch()});
 $('#lot').innerHTML=P0.map(x=>'<li>'+esc(x)+'</li>').join('');
 $('#plist').addEventListener('toggle',e=>{const d=e.target;if(!d.open)return;const x=PROB[cur.id][+d.dataset.i];step=-1;markStep();hl(x.k.filter(k=>parts[k]));$('#info').innerHTML='<h3>'+esc(x.t)+'</h3><p>'+esc(x.sin)+'</p>'},true);
 $('#tabs').innerHTML=EQ.map(e=>'<button role="tab" data-id="'+e.id+'">'+esc(e.name)+'</button>').join('');
-$('#tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){location.hash=b.dataset.id}});
+$('#tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)goTab(b.dataset.id)});
 $('#steps').addEventListener('click',e=>{const b=e.target.closest('button');if(b)goStep(+b.dataset.i)});
 labs.addEventListener('click',e=>{const l=e.target.closest('.lb');if(l)selPart(l.dataset.k)});
 $('#bNext').onclick=()=>goStep((step+1)%cur.steps.length);
@@ -937,7 +939,29 @@ $('#bLab').onclick=e=>{showL=!showL;e.currentTarget.setAttribute('aria-pressed',
 $('#bRot').onclick=e=>{auto=!auto;e.currentTarget.setAttribute('aria-pressed',auto)};
 $('#bLab').setAttribute('aria-pressed',showL);
 const XP={fancoil:{atu:['Atuador da válvula','Motor que abre e fecha a válvula de água gelada conforme o controlador pede.'],quadro:['Quadro elétrico','Disjuntor, contator, relé térmico, inversor e controlador do fancoil.']},caldeira:{painel:['Painel elétrico','Comando da bomba, programador de chama e intertravamentos.']},split:{placa:['Placa, capacitor e contator','Ficam na condensadora, atrás da tampa lateral.']}};XP.pisoteto=XP.cassete=XP.split;EQ.forEach(e=>Object.assign(e.parts,XP[e.id]||{}));
-const route=()=>load(location.hash.slice(1));
+
+/* ---- Voltar: histórico interno (botão Voltar da tela e do celular) ---- */
+const NAV=[];let NAVQ=false,CURSH=null;
+try{history.scrollRestoration='manual'}catch(e){}
+const shOpen=()=>!$('#sheet').hidden,srOpen=()=>!$('#srch').hidden;
+function updBack(){$('#bk').hidden=!NAV.length||shOpen()||srOpen()}
+function navPush(tag,undo,url){NAV.push({tag,undo});try{history.pushState({i:NAV.length},'',url||location.href)}catch(e){}updBack()}
+try{history.replaceState({i:0},'')}catch(e){}
+window.addEventListener('popstate',e=>{const t=e.state&&typeof e.state.i==='number'?e.state.i:0;NAVQ=true;try{while(NAV.length>t)NAV.pop().undo()}finally{NAVQ=false}if(!e.state)route();updBack()});
+function goEq(id){if(cur&&cur.id===id)return;try{history.replaceState(history.state,'','#'+id)}catch(e){}load(id)}
+function restoreTo(id,y){if(cur.id!==id)load(id);requestAnimationFrame(()=>window.scrollTo(0,y))}
+function sheetUndo(){if(shOpen()&&CURSH){const p=CURSH;return ()=>{p();CURSH=p}}return ()=>{closeF();CURSH=null}}
+const openF0=openF,openPart0=openPart,openS0=openS,gotoProb0=gotoProb;
+openF=function(k,m){if(!EC[k])return;if(!NAVQ)navPush('sh',sheetUndo());MINI=null;openF0(k,m);CURSH=()=>{MINI=null;openF0(k,m)};updBack()};
+openPart=function(k){if(!cur.parts[k])return;const id=cur.id;if(!NAVQ)navPush('sh',sheetUndo());openPart0(k);CURSH=()=>{if(cur.id!==id)load(id);openPart0(k)};updBack()};
+gotoProb=function(t){const id=cur.id,y=scrollY,sh=shOpen()?CURSH:null;navPush('j',()=>{restoreTo(id,y);if(sh){sh();CURSH=sh}});closeF();CURSH=null;gotoProb0(t);updBack()};
+openS=function(){if(!NAVQ)navPush('s',()=>closeS());openS0();updBack()};
+function srchGo(r){const q=$('#sq').value,id=cur.id,y=scrollY;closeS();NAV.length&&NAV[NAV.length-1].tag==='s'&&(NAV[NAV.length-1]={tag:'j',undo:()=>{restoreTo(id,y);openS0();$('#sq').value=q;runS()}});r.go();updBack()}
+function closeSh(){let n=0;for(let i=NAV.length-1;i>=0&&NAV[i].tag==='sh';i--)n++;if(n)history.go(-n);else{closeF();CURSH=null;updBack()}}
+function closeSrch(){if(NAV.length&&NAV[NAV.length-1].tag==='s')history.back();else{closeS();updBack()}}
+function goTab(id){if(cur.id===id)return;const p=cur.id,y=scrollY;navPush('p',()=>restoreTo(p,y),'#'+id);load(id)}
+$('#fab').onclick=()=>openS();$('#sx').onclick=closeSrch;$('#bk').onclick=()=>history.back();
+const route=()=>{const id=location.hash.slice(1),e=EQ.find(x=>x.id===id)||EQ[0];if(cur&&cur.id===e.id&&ok)return;load(id)};
 window.addEventListener('hashchange',route);
 try{init()}catch(err){view.insertAdjacentHTML('beforeend','<p class="err">O desenho não abriu neste aparelho. O caminho e o checklist continuam funcionando aqui.</p>')}
 route();
