@@ -44,7 +44,7 @@ h1{font-size:clamp(32px,4.6vw,48px);text-wrap:balance}
   <p class="sub">Gire o modelo com o dedo, toque numa peça para ver o que ela faz e siga o caminho do fluido passo a passo. Embaixo fica o checklist de manutenção de cada equipamento.</p>
 </header>
 <nav class="tabs" id="tabs" aria-label="Equipamentos"></nav>
-<nav class="jump" aria-label="Ir para"><a href="#insp">Inspeção completa</a><a href="#plist">Problemas</a><a href="#prev">Preventiva e filtros</a><a href="#fluidos">Fluidos</a><a href="#codigos">Códigos de erro</a><a href="#eletrica">Parte elétrica</a><a href="#multimetro">Multímetro</a><a href="#ferramentas">Ferramentas</a></nav>
+<nav class="jump" aria-label="Ir para"><button id="openSim" class="jsim">🎮 Simulador</button><a href="#insp">Inspeção completa</a><a href="#plist">Problemas</a><a href="#prev">Preventiva e filtros</a><a href="#fluidos">Fluidos</a><a href="#codigos">Códigos de erro</a><a href="#eletrica">Parte elétrica</a><a href="#multimetro">Multímetro</a><a href="#ferramentas">Ferramentas</a></nav>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" id="stpdefs"></svg>
 
 <style>
@@ -152,6 +152,22 @@ h1{font-size:clamp(32px,4.6vw,48px);text-wrap:balance}
 .jump{display:flex;gap:6px;overflow-x:auto;padding:6px max(4vw,16px) 10px;scrollbar-width:thin}.jump a{flex:none;font:600 14px Barlow,sans-serif;padding:8px 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);text-decoration:none;min-height:36px;display:flex;align-items:center}.jump a:hover{border-color:var(--yel)}
 .okl li::marker{content:"✔  ";color:#2f8f4e}.ingf{display:flex;flex-wrap:wrap;gap:6px;margin:16px 0 10px}.ingf button{font:600 15px Barlow,sans-serif;min-height:40px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}.ingf button[aria-selected=true]{background:var(--ink);color:var(--bg)}
 .ins h3{font-size:21px;margin:6px 0 2px}.ins .fr{display:inline-block;font:700 12px Barlow,sans-serif;text-transform:uppercase;letter-spacing:.04em;background:color-mix(in srgb,var(--yel) 35%,transparent);border-radius:6px;padding:2px 8px}.ins dl{display:grid;gap:6px;margin:8px 0 0}.ins dt{font:700 13px Barlow,sans-serif;text-transform:uppercase;letter-spacing:.04em;color:var(--mut)}.ins dd{margin:0 0 4px}.ins dd.ok{background:#d4f0d6;color:#14501c;border-radius:8px;padding:6px 8px}.ins dd.bad{background:#fbd5cc;color:#7a1d08;border-radius:8px;padding:6px 8px}
+#sim{position:fixed;inset:0;z-index:70;background:var(--bg);overflow-y:auto;-webkit-overflow-scrolling:touch}#sim[hidden]{display:none}
+.simbar{position:sticky;top:0;z-index:2;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 14px;background:var(--ink);color:var(--bg)}.simbar .x{background:var(--bg);color:var(--ink)}
+.simwrap{max-width:760px;margin:0 auto;padding:12px 14px 80px}.simlv{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
+.slv{display:grid;grid-template-columns:1fr auto;gap:2px 8px;text-align:left;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:15px Barlow,sans-serif;cursor:pointer;min-height:64px}.slv b{grid-column:1}.slv small{grid-column:1;color:var(--mut)}.slv .sd{grid-column:1/-1;color:#e2512b;letter-spacing:2px;font-size:11px}.slv .ss{grid-row:2/4;grid-column:2;color:#e8a020;font-size:18px;align-self:center}
+.simtop{display:flex;align-items:center;gap:8px;margin-bottom:8px}.simtop b{flex:1;font:700 20px "Barlow Condensed",sans-serif}.simpts{font:800 16px Barlow,sans-serif;background:var(--yel);color:#111;border-radius:999px;padding:4px 10px}
+.simch{margin-bottom:8px;border-left:5px solid #e2512b}.simsv{width:100%;height:auto;display:block;border-radius:12px;border:1px solid var(--line);touch-action:manipulation}
+.simsv .hs{fill:#2a6fd010;stroke:#2a6fd055;stroke-width:1.5;stroke-dasharray:5 4;cursor:pointer}.simsv .hs.on{fill:#e8b72333;stroke:#e8a020;stroke-width:3;stroke-dasharray:none}
+.simsv .sl{font:600 10px Barlow,sans-serif;fill:#1d2629;text-anchor:middle}.simsv .sw{font:800 8px Barlow,sans-serif;fill:#fff;text-anchor:middle}.simsv .sw2{font:700 8px Barlow,sans-serif;fill:#1d2629;text-anchor:middle}
+.spin{animation:simspin .5s linear infinite}@keyframes simspin{to{transform:rotate(360deg)}}
+.simst{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0;font-size:14px}.simst span{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:3px 8px}
+.simtools{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}.simtools button{flex:none;font:600 14px Barlow,sans-serif;min-height:42px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}.simtools button[aria-pressed=true]{background:#1767b8;color:#fff;border-color:#1767b8}
+.simsel{margin:6px 0;color:var(--mut);font-size:14px}.simact{display:grid;gap:6px;margin:4px 0 8px}.simact button{text-align:left;font:600 15px Barlow,sans-serif;min-height:44px;padding:8px 12px;border-radius:10px;border:1px solid #e8a020;background:color-mix(in srgb,var(--yel) 18%,var(--card));color:var(--ink);cursor:pointer}
+.simbtns{display:grid;grid-template-columns:2fr 1fr;gap:8px;margin:8px 0}.simbig{font:700 17px Barlow,sans-serif;min-height:50px;padding:8px 14px;border-radius:12px;border:0;background:#2f8f4e;color:#fff;cursor:pointer;width:100%}.simbig.sec{background:var(--card);color:var(--ink);border:1px solid var(--line)}.simbig:disabled{opacity:.45}
+.simend[hidden],.simact[hidden]{display:none}.simlast{margin:6px 0;padding:10px 12px;border-radius:10px;background:#0d1214;color:#7ee08a;font:600 15px/1.4 ui-monospace,Menlo,monospace;min-height:20px}.simlast.bad{color:#ff8a66}.simend{border-left:5px solid #2f8f4e;display:flex;flex-wrap:wrap;gap:8px;align-items:center}.simend button{font:600 15px Barlow,sans-serif;min-height:44px;padding:6px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.simlog{list-style:none;padding:0;margin:0;display:grid;gap:6px;font-size:14px}.simlog li{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 8px}.simlog .bad{background:#fbd5cc;color:#7a1d08}.simlog .warn{background:#fdf0c8;color:#6a4b00}.simlog .ok{background:#d4f0d6;color:#14501c}.simlog .read{border-left:4px solid #1767b8}.simlog .act{border-left:4px solid #e8a020}
+.simhow li{margin:4px 0}.jump .jsim{flex:none;font:700 14px Barlow,sans-serif;padding:8px 14px;border-radius:999px;border:0;background:#e2512b;color:#fff;min-height:36px;cursor:pointer}
 .cdh{display:grid;grid-template-columns:150px minmax(0,1fr);gap:10px;align-items:center}.dsp{width:150px;height:auto;display:block}
 .cc{display:block;font:700 30px "Barlow Condensed",sans-serif;line-height:1}.cb{color:var(--mut);font-size:14px}
 .lnk{display:block;text-align:left;margin-top:8px;font:600 15px Barlow,sans-serif;min-height:40px;padding:6px 10px;border-radius:8px;border:1px solid var(--line);background:transparent;color:var(--cold);cursor:pointer}
@@ -344,6 +360,34 @@ h1{font-size:clamp(32px,4.6vw,48px);text-wrap:balance}
 .ecb b{display:block;font-size:16px}.ecb small{color:var(--mut);font-size:13px}
 </style>
 <button class="bk" id="bk" hidden aria-label="Voltar à tela anterior">← Voltar</button>
+<div id="sim" hidden role="dialog" aria-modal="true" aria-label="Simulador de manutenção">
+ <div class="simbar"><b id="simTitle">🎮 Simulador de manutenção</b><button id="simClose" class="x">Fechar ✕</button></div>
+ <div id="simMenu" class="simwrap">
+  <p class="lead2" style="margin:0 0 8px">Cada nível é um chamado real com uma falha escondida. Investigue com as ferramentas, conserte seguindo as regras de segurança e aperte <b>Ligar e testar</b> para ver se resolveu. Os níveis ficam cada vez mais difíceis.</p>
+  <details class="panel" style="margin-bottom:10px"><summary><b>Como jogar</b></summary><ol class="simhow">
+   <li>Escolha uma ferramenta na barra (👁 Olhar, ✋ Ação, Multímetro, Alicate…).</li>
+   <li>Toque numa peça do desenho. Com ferramenta de medir, aparece a leitura. Com ✋ Ação, aparecem as ações possíveis (ligar, trocar, fechar válvula…).</li>
+   <li>Antes de mexer em peça elétrica: desligue, coloque o cadeado e teste a ausência de tensão. Quem pula essa parte perde pontos; choque encerra a missão.</li>
+   <li>Quando achar que resolveu, toque em <b>Ligar e testar</b>.</li>
+   <li>Travou? Use <b>Dica</b>. Depois das dicas aparece o passo a passo completo (custa pontos).</li>
+   <li>Peça trocada sem necessidade também tira pontos. 85 pontos ou mais = 3 estrelas.</li></ol></details>
+  <div id="simLv" class="simlv"></div>
+  <p style="margin-top:12px"><button id="simRand" class="simbig">🎲 Chamado surpresa (falha aleatória)</button></p>
+ </div>
+ <div id="simPlay" class="simwrap" hidden>
+  <div class="simtop"><button id="simBack" class="x">← Níveis</button><b id="simH"></b><span id="simPts" class="simpts"></span></div>
+  <div class="panel simch"><b>Chamado:</b> <span id="simCh"></span></div>
+  <div id="simSvg"></div>
+  <div id="simSt" class="simst"></div>
+  <div id="simTools" class="simtools" role="toolbar" aria-label="Ferramentas"></div>
+  <p id="simSel" class="simsel"></p><div id="simLast" class="simlast" aria-live="polite"></div>
+  <div id="simAct" class="simact" hidden></div>
+  <div class="simbtns"><button id="simTest" class="simbig">▶ Ligar e testar</button><button id="simHint" class="simbig sec">💡 Dica</button></div>
+  <div id="simEnd" class="panel simend" hidden></div>
+  <h3 style="font-size:18px;margin:12px 0 4px">Caderno (o que aconteceu)</h3>
+  <ul id="simLog" class="simlog"></ul>
+ </div>
+</div>
 <button class="fab" id="fab" aria-label="Pesquisar"><svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M15.5 15.5L21 21" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button>
 <div id="srch" hidden role="dialog" aria-modal="true" aria-label="Pesquisar"><div class="sbar"><input id="sq" type="search" placeholder="Pesquisar peça, falha, código, ferramenta…" autocomplete="off"><button class="x" id="sx">Fechar ✕</button></div><div id="sres"></div></div>
 
@@ -1232,6 +1276,353 @@ function renderInsp(){const D=INSP[cur.id];if(!D)return;$('#inT').textContent='I
 document.querySelector('.jump').addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return;e.preventDefault();const t=document.querySelector(a.getAttribute('href'));if(t){const y=scrollY;navPush('j',()=>requestAnimationFrame(()=>scrollTo(0,y)));t.scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'})}});
 $('#inG').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;ING=b.dataset.g;renderInsp()});
 function addInspIdx(){EQ.forEach(e=>{const D=INSP[e.id];if(!D)return;D.i.forEach(x=>IDX.push({t:'Inspeção · '+e.name,n:x.n,d:x.como+' '+x.ok+' '+x.mal,go:()=>{closeS();goEq(e.id);ING='Todos';renderInsp();$('#insp').scrollIntoView({block:'start'})}}))});Object.values(IDG).forEach(g=>IDX.push({t:'Como identificar',n:g.t,d:g.txt.join(' '),go:()=>{closeS();$('#inId').scrollIntoView({block:'start'})}}))}
+
+/* ===== SIMULADOR DE MANUTENÇÃO ===== */
+const SIMG=(()=>{
+const e=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const PH=['L1','L2','L3'];
+/* ---------------- CENA 1: QUADRO + MOTOR ---------------- */
+const motorScene={
+ nome:'Quadro elétrico e motor da bomba',In:11.4,
+ init(f){const s={q1:'on',lock:false,ver:false,fus:[1,1,1],coil:1,ft:{set:11.4,trip:false},loose:-1,rede:[1,1,1],mot:{ins:480,seized:false,bear:'ok',con:true,burn:false},seq:'ok',cmd:true,run:false,I:0,called:false};
+  if(f.fuse!=null)s.fus[f.fuse]=0;if(f.coil)s.coil=0;if(f.ftSet)s.ft.set=f.ftSet;if(f.loose!=null)s.loose=f.loose;if(f.rede!=null)s.rede[f.rede]=0;if(f.ins)s.mot.ins=f.ins;if(f.seized){s.mot.seized=true;s.mot.bear='ruim'}if(f.bear)s.mot.bear='ruim';if(f.seq)s.seq='inv';
+  this.sim(s);return s},
+ kOn:s=>s.q1==='on'&&s.rede[0]&&s.fus[0]&&s.coil&&!s.ft.trip&&s.cmd,
+ at(s,pt){const q=s.q1==='on',k=this.kOn(s);return [0,1,2].map(i=>{const a=s.rede[i],b=a&&q,c=b&&s.fus[i],d=c&&k;return pt==='ent'?a:pt==='q1'?b:pt==='fus'?c:pt==='k1'?d:pt==='mot'?(d&&s.mot.con):0})},
+ sim(s){const In=this.In;s.run=false;s.I=0;s.msg=[];
+  if(s.q1!=='on'){s.msg.push(s.q1==='trip'?'Disjuntor Q1 desarmado.':'Quadro desligado.');return}
+  if(!this.kOn(s)){if(!s.cmd)s.msg.push('Comando desligado.');else if(s.ft.trip)s.msg.push('Relé térmico desarmado: o sinalizador está levantado.');else s.msg.push('Aperta "Liga" e o contator não fecha. Motor parado.');return}
+  if(!s.mot.con){s.msg.push('Contator fechou, mas os cabos do motor estão desconectados.');return}
+  if(s.mot.ins<1){s.q1='trip';s.msg.push('Estalo forte: o disjuntor Q1 desarmou assim que o contator fechou.');return}
+  if(s.mot.burn){s.q1='trip';s.msg.push('Motor queimado: Q1 desarma e sai cheiro de queimado.');return}
+  const ph=this.at(s,'mot'),n=ph.filter(Boolean).length;
+  const prot=s.ft.set<=In*1.2;
+  if(n<3||s.mot.seized){s.msg.push(n<3?'O motor ronca alto e não gira direito.':'O motor ronca e o eixo não gira (travado).');
+   if(prot){s.ft.trip=true;s.msg.push('Depois de alguns segundos o relé térmico desarmou.')}else{s.mot.burn=true;s.msg.push('O relé estava ajustado alto demais e não protegeu: o motor QUEIMOU.')}return}
+  let I=s.mot.bear==='ruim'?13.6:10.6;
+  if(s.loose>=0){s.msg.push('Funcionou alguns minutos, deu um estalo, começou a roncar e parou.');if(prot){s.ft.trip=true;s.msg.push('Relé térmico desarmou.')}else{s.mot.burn=true;s.msg.push('Sem proteção certa, o motor queimou.')}return}
+  if(I>s.ft.set*1.05){s.ft.trip=true;s.msg.push('Rodou alguns minutos e o relé térmico desarmou (corrente maior que o ajuste).');return}
+  s.run=true;s.I=I;s.msg.push('Motor rodando.');if(s.seq!=='ok')s.msg.push('Mas a bomba gira ao contrário da seta e a pressão não sobe.');if(s.mot.bear==='ruim')s.msg.push('Ruído de ronco no mancal e motor esquentando.');if(s.ft.set>In*1.2)s.msg.push('Atenção: o relé está ajustado acima da corrente da placa.')},
+ solved(s){return s.run&&s.seq==='ok'&&s.mot.bear==='ok'&&s.loose<0&&Math.abs(s.ft.set-this.In)<0.7&&s.fus.every(Boolean)&&s.coil&&s.rede.every(Boolean)},
+ energized(s,pt){return pt==='ent'||(s.q1==='on')},
+ isolated(s){return s.q1!=='on'&&s.lock&&s.ver},
+ hot:[['ent','Rede (entrada)'],['q1','Disjuntor Q1'],['fus','Fusíveis F1 F2 F3'],['k1','Contator K1'],['bob','Bobina A1-A2'],['ft','Relé térmico'],['bot','Botoeira'],['mot','Motor']],
+ measure(s,tool,pt,G){const v=this.at(s,pt);
+  if(tool==='v'){if(pt==='bob'){const on=s.q1==='on'&&s.rede[0]&&s.fus[0]&&s.cmd&&!s.ft.trip;return{t:'Bobina A1-A2: '+(on?'220 V':'0 V'),r:on?'220 V':'0 V'}}
+   if(!['ent','q1','fus','k1','mot'].includes(pt))return{t:'Escolha um ponto com bornes de força (entrada, Q1, fusíveis, contator, motor).'};
+   const k=this.kOn(s)&&s.mot.con,miss=v.filter(x=>!x).length;
+   const pair=(a,b)=>v[a]&&v[b]?380:((k&&['k1','mot'].includes(pt)&&miss===1&&(v[a]||v[b]))?205:0);
+   const L=[[0,1],[1,2],[0,2]].map(([a,b])=>PH[a]+'-'+PH[b]+': '+pair(a,b)+' V');
+   if(s.q1!=='on'&&pt!=='ent'&&s.lock&&v.every(x=>!x)){s.ver=true;G.note('Teste de ausência de tensão feito: 0 V. Agora pode trabalhar.')}
+   const t=L.join(' · ')+(L.some(x=>x.includes(' 205 V'))?'  (o motor "devolve" tensão pela fase que falta e engana a leitura)':'');return{t,r:pair(0,1)+' V'}}
+  if(tool==='o'){if(pt==='ent'||(s.q1==='on'&&pt!=='bot')){G.viol('Você mediu resistência num ponto com tensão. O multímetro queimou o fusível interno e você se expôs a arco elétrico.',2);return{t:'Multímetro danificado.'}}
+   if(pt==='fus')return{t:s.fus.map((f,i)=>'F'+(i+1)+': '+(f?'0,1 Ω (bom)':'OL (aberto: queimado)')).join(' · '),r:s.fus.every(Boolean)?'0,1 Ω':'OL'};
+   if(pt==='bob')return{t:'Bobina: '+(s.coil?'560 Ω (boa)':'OL (bobina aberta: queimada)'),r:s.coil?'560 Ω':'OL'};
+   if(pt==='ft')return{t:'Contato 95-96 do relé: '+(s.ft.trip?'OL (aberto: relé desarmado)':'0 Ω (fechado)'),r:s.ft.trip?'OL':'0 Ω'};
+   if(pt==='mot'){const w=s.mot.burn?['2,4 Ω','OL','2,4 Ω']:['2,4 Ω','2,4 Ω','2,4 Ω'];return{t:'Bobinas: U-V '+w[0]+' · V-W '+w[1]+' · W-U '+w[2],r:w[1]}}
+   return{t:'Nada útil para medir em ohms aqui.'}}
+  if(tool==='m'){if(pt!=='mot')return{t:'O megômetro é usado no motor (e no cabo).'};if(s.q1==='on'){G.viol('Megômetro em circuito energizado!',2);return{t:'Teste abortado.'}}
+   if(!this.isolated(s))G.viol('Megômetro sem bloqueio e sem teste de ausência de tensão.',1);
+   if(s.mot.con)return{t:'Cabos ainda ligados ao contator: a medida inclui o cabo e outros componentes. Desconecte os cabos do motor para testar só o motor. (Em motor com inversor, megômetro com cabo ligado queima o inversor.)',r:'?'};
+   const x=s.mot.burn?0.1:s.mot.ins;return{t:'Isolação para a carcaça (500 V, 1 min): U '+x+' MΩ · V '+x+' MΩ · W '+x+' MΩ → '+(x<5?'PERIGOSO':x<100?'regular':'bom'),r:x+' MΩ'}}
+  if(tool==='a'){if(!['mot','k1'].includes(pt))return{t:'Use o alicate nos cabos do motor ou na saída do contator.'};if(!s.run)return{t:'0 A — o motor não está rodando.',r:'0 A'};return{t:'Corrente: L1 '+s.I+' A · L2 '+s.I+' A · L3 '+(s.I+0.2).toFixed(1)+' A (placa: '+this.In+' A)',r:s.I+' A'}}
+  if(tool==='t'){if(s.loose>=0&&['k1'].includes(pt))return{t:'Borne '+PH[s.loose]+' do contator: 96 °C · os outros: 38 °C → ponto quente = borne frouxo',r:'96 °C'};
+   if(pt==='mot')return s.run?{t:s.mot.bear==='ruim'?'Mancal dianteiro 84 °C · traseiro 49 °C · carcaça 62 °C':'Mancais 45 °C · carcaça 52 °C',r:s.mot.bear==='ruim'?'84 °C':'52 °C'}:{t:'Motor parado, na temperatura ambiente.'};
+   return{t:'Temperaturas normais neste ponto (35-40 °C).',r:'38 °C'}}
+  if(tool==='s'){if(pt!=='mot')return{t:'Encoste o estetoscópio no motor.'};if(!s.run)return{t:'Motor parado.'};return{t:s.mot.bear==='ruim'?'Ronco áspero no mancal dianteiro → rolamento ruim.':'Zumbido suave e constante → normal.'}}
+  if(tool==='olho'){return{t:{ent:'Rede 380 V vindo do quadro geral.',q1:'Alavanca: '+(s.q1==='on'?'LIGADO':s.q1==='trip'?'DESARMADO (posição do meio)':'DESLIGADO')+(s.lock?' · com cadeado':''),fus:'Três fusíveis iguais. Por fora não dá para ver se um queimou.',k1:'Contator '+(this.kOn(s)?'fechado':'aberto')+'.',bob:'Bobina 220 V 60 Hz.',ft:'Relé térmico ajustado em '+s.ft.set+' A'+(s.ft.trip?' · DESARMADO (sinalizador levantado)':' · armado'),bot:'Botoeira: Liga (verde) e Desliga (vermelho). Comando '+(s.cmd?'ligado':'desligado')+'.',mot:'Placa: 7,5 cv · 220/380 V · 19,6/11,4 A · 1755 rpm · rol. 6308-ZZ / 6207-ZZ. Ligado em 380 V → In = 11,4 A.'}[pt]}}
+  return{t:'—'}},
+ actions(s,pt){const A=[];const add=(id,l)=>A.push([id,l]);
+  if(pt==='ent')add('chamar','Chamar a manutenção elétrica predial (falta na rede)');
+  if(pt==='q1'){if(s.q1==='on')add('q1off','Desligar Q1');if(s.q1==='off'&&!s.lock)add('q1on','Ligar Q1');if(s.q1==='trip')add('q1reset','Rearmar Q1 (vai para desligado)');if(s.q1!=='on'&&!s.lock)add('lock','Colocar cadeado e etiqueta');if(s.lock)add('unlock','Retirar cadeado');if(s.lock)add('verify','Testar ausência de tensão (multímetro)')}
+  if(pt==='bot'){add('cmdon','Apertar LIGA');add('cmdoff','Apertar DESLIGA')}
+  if(pt==='fus'){add('f0','Trocar F1');add('f1','Trocar F2');add('f2','Trocar F3')}
+  if(pt==='k1'){add('tighten','Reapertar todos os bornes');add('k1new','Trocar o contator')}
+  if(pt==='bob')add('k1new','Trocar o contator (bobina)');
+  if(pt==='ft'){add('ftreset','Rearmar o relé térmico');[8,10,11.4,14,18].forEach(v=>add('ft'+v,'Ajustar o relé em '+v+' A'))}
+  if(pt==='mot'){add('spin','Girar o eixo à mão');add(s.mot.con?'discon':'recon',s.mot.con?'Desconectar os cabos do motor':'Reconectar os cabos do motor');add('swap','Inverter duas fases');add('bear','Trocar os rolamentos');add('newmot','Trocar o motor (ou mandar rebobinar)')}
+  return A},
+ act(s,id,G){const iso=()=>{if(s.q1==='on'){G.viol('CHOQUE ELÉTRICO: você mexeu em parte energizada com o disjuntor ligado.',3);return false}if(!s.lock||!s.ver)G.viol('Mexeu sem cadeado e/ou sem testar ausência de tensão (NR-10).',1);return true};
+  const In=this.In;
+  switch(id){
+  case 'chamar':if(!s.rede.every(Boolean)){s.rede=[1,1,1];s.called=true;return'A manutenção predial encontrou um cabo solto no quadro geral e normalizou a fase. Rede OK.'}G.pen(10,'Chamado indevido');return'A equipe predial mediu a rede e está tudo normal. O problema é no seu quadro.';
+  case 'q1off':s.q1='off';s.ver=false;this.sim(s);return'Q1 desligado.';
+  case 'q1on':s.q1='on';s.ver=false;this.sim(s);return'Q1 ligado. '+s.msg.join(' ');
+  case 'q1reset':s.q1='off';return'Q1 rearmado (posição desligado).';
+  case 'lock':s.lock=true;return'Cadeado e etiqueta colocados no Q1.';
+  case 'unlock':s.lock=false;s.ver=false;return'Cadeado retirado.';
+  case 'verify':if(s.q1==='on')return'Q1 ainda está ligado!';if(this.at(s,'q1').some(Boolean))return'Ainda tem tensão.';s.ver=true;return'0 V entre as fases e para o terra na saída do Q1. Ausência de tensão confirmada.';
+  case 'cmdon':s.cmd=true;this.sim(s);return'LIGA apertado. '+s.msg.join(' ');
+  case 'cmdoff':s.cmd=false;this.sim(s);return'DESLIGA apertado.';
+  case 'f0':case 'f1':case 'f2':{if(!iso())return'';const i=+id[1];if(s.fus[i])G.pen(10,'Fusível bom trocado sem necessidade');s.fus[i]=1;return'F'+(i+1)+' trocado por um igual.'}
+  case 'tighten':if(!iso())return'';if(s.loose>=0){s.loose=-1;return'Borne do contator estava frouxo e escurecido. Limpo e reapertado.'}return'Todos os bornes reapertados (estavam firmes).';
+  case 'k1new':if(!iso())return'';if(s.coil&&s.loose<0)G.pen(10,'Contator bom trocado sem necessidade');if(s.loose>=0&&s.coil)G.pen(5,'Bastava reapertar');s.coil=1;s.loose=-1;return'Contator trocado por um igual.';
+  case 'ftreset':s.ft.trip=false;return'Relé térmico rearmado.';
+  case 'spin':if(!iso())return'';return s.mot.seized?'O eixo está DURO, quase travado, e range. Rolamento travado.':s.mot.bear==='ruim'?'Gira, mas áspero, com ruído.':'Gira livre e macio.';
+  case 'discon':if(!iso())return'';s.mot.con=false;return'Cabos do motor desconectados (fotografou a ligação).';
+  case 'recon':if(!iso())return'';s.mot.con=true;return'Cabos do motor reconectados como estavam.';
+  case 'swap':if(!iso())return'';s.seq=s.seq==='ok'?'inv':'ok';return'Duas fases invertidas na saída do contator.';
+  case 'bear':if(!iso())return'';if(s.mot.bear==='ok')G.pen(10,'Rolamentos bons trocados');s.mot.bear='ok';s.mot.seized=false;return'Rolamentos 6308-ZZ e 6207-ZZ trocados com saca-rolamento e aquecedor.';
+  case 'newmot':if(!iso())return'';if(!s.mot.burn&&s.mot.ins>=5)G.pen(25,'Motor trocado sem necessidade (caro!)');s.mot={ins:500,seized:false,bear:'ok',con:s.mot.con,burn:false};return'Motor trocado por um igual (ou rebobinado).';
+  }
+  if(id.startsWith('ft')){s.ft.set=+id.slice(2);return'Relé ajustado em '+s.ft.set+' A.'}
+  return''},
+ prepTest(s){if(s.lock)return'Retire o cadeado antes de testar.';if(s.q1==='trip')return'Q1 está desarmado: rearme e ligue.';if(s.q1==='off')s.q1='on';s.cmd=true;if(s.ft.trip)return'O relé térmico está desarmado: rearme antes.';return''},
+ svg(s,sel){const on=s.q1==='on',k=this.kOn(s);const H=(id,x,y,w,h)=>'<rect class="hs'+(sel===id?' on':'')+'" data-h="'+id+'" x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="6"/>';
+  let o='<svg viewBox="0 0 360 330" class="simsv"><rect width="360" height="330" fill="url(#gBg)"/>';
+  o+='<rect x="8" y="22" width="172" height="300" rx="8" fill="url(#gPanel)" stroke="#6b767c"/><text x="94" y="16" class="sl">Quadro do motor</text>';
+  o+='<line x1="30" y1="0" x2="30" y2="40" stroke="#7a4b2a" stroke-width="4"/><line x1="44" y1="0" x2="44" y2="40" stroke="#1d2629" stroke-width="4"/><line x1="58" y1="0" x2="58" y2="40" stroke="#888" stroke-width="4"/>';
+  // Q1
+  o+='<rect x="22" y="40" width="46" height="56" rx="4" fill="url(#gWhite)" stroke="#888"/><rect x="36" y="'+(s.q1==='on'?48:s.q1==='trip'?60:72)+'" width="18" height="18" rx="2" fill="'+(s.q1==='on'?'#2f8f4e':s.q1==='trip'?'#e8a020':'#c8262a')+'"/>'+(s.lock?'<rect x="58" y="80" width="16" height="13" rx="2" fill="url(#gBrass)"/><path d="M61 80 v-4 a5 5 0 0 1 10 0 v4" stroke="#555" stroke-width="2" fill="none"/><rect x="76" y="70" width="24" height="30" fill="#c8262a"/><text x="88" y="88" class="sw">NÃO</text>':'')+'<text x="45" y="108" class="sl">Q1</text>';
+  // fuses
+  [0,1,2].forEach(i=>{o+='<rect x="'+(22+i*16)+'" y="118" width="12" height="34" rx="3" fill="url(#gWhite)" stroke="#888"/><rect x="'+(25+i*16)+'" y="124" width="6" height="22" fill="#d9dee1"/>'});o+='<text x="45" y="164" class="sl">F1 F2 F3</text>';
+  // K1
+  o+='<rect x="18" y="176" width="58" height="56" rx="4" fill="url(#gWhite)" stroke="#888"/><circle cx="64" cy="186" r="5" fill="'+(k?'#2f8f4e':'#888')+'"/>'+(s.loose>=0?'':'')+'<text x="47" y="246" class="sl">K1</text><rect x="86" y="190" width="30" height="22" rx="3" fill="#d9dee1" stroke="#888"/><text x="101" y="205" class="sw2">A1 A2</text>';
+  // FT
+  o+='<rect x="18" y="256" width="58" height="40" rx="4" fill="url(#gWhite)" stroke="#888"/><circle cx="47" cy="272" r="8" fill="#fff" stroke="#555"/>'+(s.ft.trip?'<rect x="64" y="258" width="8" height="12" fill="#e8a020"/>':'')+'<text x="47" y="310" class="sl">Relé térmico</text>';
+  // botoeira
+  o+='<circle cx="140" cy="60" r="11" fill="#2f8f4e" stroke="#1d5a28"/><circle cx="140" cy="94" r="11" fill="#c8262a" stroke="#7a1010"/><text x="140" y="118" class="sl">Liga/Desliga</text>';
+  // cables
+  o+='<path d="M76 280 C150 280 170 250 205 250" stroke="#1d2629" stroke-width="5" fill="none"/>';
+  // motor + pump
+  o+='<g transform="translate(200,200)">'+'<ellipse cx="62" cy="96" rx="66" ry="7" fill="#000" opacity=".18"/><rect x="6" y="84" width="104" height="10" fill="url(#gMetal)"/><rect x="0" y="22" width="116" height="62" rx="12" fill="url(#gMotor)" stroke="#173d22"/><rect x="34" y="2" width="44" height="22" rx="3" fill="url(#gMotor)" stroke="#173d22"/><rect x="116" y="47" width="20" height="12" fill="url(#gMetal)"/></g>';
+  o+='<g transform="translate(305,212)"><circle r="26" cx="22" cy="40" fill="url(#gCast)" stroke="#16324a"/><g class="'+(s.run?'spin':'')+'" style="transform-origin:22px 40px"><path d="M22 22 v36 M4 40 h36" stroke="#cfd8dc" stroke-width="5"/></g><text x="22" y="82" class="sl">'+(s.seq==='ok'?'→ seta':'→ seta')+'</text></g>';
+  if(s.mot.burn)o+='<text x="260" y="196" style="font-size:22px">💨</text>';
+  o+='<text x="262" y="314" class="sl">Motor 7,5 cv + bomba</text>';
+  o+=H('ent',14,0,60,38)+H('q1',16,38,60,76)+H('fus',16,114,58,56)+H('k1',14,172,66,78)+H('bob',82,186,38,30)+H('ft',14,252,66,62)+H('bot',124,44,34,80)+H('mot',196,196,160,112);
+  return o+'</svg>'},
+ status(s){return[['Q1',s.q1==='on'?'ligado':s.q1==='trip'?'desarmado':'desligado'],['Cadeado',s.lock?'sim':'não'],['Motor',s.run?'rodando':'parado'],['Relé',s.ft.trip?'desarmado':'armado']]}
+};
+/* ---------------- CENA 2: BOMBA E TUBULAÇÃO ---------------- */
+const pumpScene={
+ nome:'Bomba de condensação e tubulação',
+ init(f){const s={brk:'on',lock:false,ver:false,bacia:'ok',boia:'ok',emerg:false,v1:true,v2:true,v3:true,dren:false,secDren:false,drained:false,secEmpty:false,air:false,airLine:false,filtro:'limpo',selo:'ok',rotor:'ok',tubo:'ok',run:false,res:false,ps:0,pd:0,I:0,dryRun:false,flood:false};
+  if(f.v2closed)s.v2=false;if(f.filtro)s.filtro='sujo';if(f.selo)s.selo='vaza';if(f.rotor)s.rotor='gasto';if(f.tubo)s.tubo='rompido';if(f.air)s.air=true;if(f.boia){s.boia='travada';s.bacia='baixa';s.air=true}
+  this.sim(s);return s},
+ sim(s){s.msg=[];s.run=false;s.ps=0;s.pd=0;s.I=0;
+  if(s.brk!=='on'){s.msg.push('Bomba principal desligada.');return}
+  s.run=true;
+  if(s.bacia==='baixa'&&!s.emerg){s.air=true}
+  if(s.drained||!s.v1){s.dryRun=true;s.selo='vaza';s.msg.push('A bomba rodou SEM ÁGUA: o selo mecânico esquentou e estragou.');s.ps=0;s.pd=0;s.I=5.1;return}
+  if(s.air){s.ps=0.2;s.pd=0.4;s.I=6.2;s.msg.push('Manômetro do recalque oscilando e baixo; barulho de chiado de ar.')}
+  else if(s.filtro==='sujo'){s.ps=-0.5;s.pd=2.2;s.I=9.0;s.msg.push('Barulho de "cascalho" na bomba (cavitação). Sucção em vácuo.')}
+  else if(!s.v2){s.ps=0.7;s.pd=4.6;s.I=7.0;s.msg.push('Pressão de recalque alta, corrente baixa, carcaça esquentando: não sai água (válvula fechada?).')}
+  else if(s.tubo==='rompido'){s.ps=0.6;s.pd=0.9;s.I=11.6;s.msg.push('Jato de água saindo da tubulação de recalque! Piso alagando.');if(!s.v3)s.pd=4.6}
+  else if(!s.v3){s.ps=0.7;s.pd=4.6;s.I=7.0;s.msg.push('Pressão alta e sem vazão: alguma válvula fechada no recalque.')}
+  else if(s.airLine){s.ps=0.6;s.pd=2.4;s.I=9.6;s.msg.push('Pressão oscilando e barulho na tubulação: ar preso no ponto alto.')}
+  else if(s.rotor==='gasto'){s.ps=0.6;s.pd=2.1;s.I=9.4;s.msg.push('Pressão de recalque abaixo do normal.')}
+  else{s.ps=0.6;s.pd=3.2;s.I=10.8;s.msg.push('Bomba rodando, pressões normais.')}
+  if(s.selo==='vaza')s.msg.push('Água escorrendo pelo selo mecânico.');
+  if(s.emerg)s.msg.push('Linha de emergência aberta: a bacia está enchendo.')},
+ solved(s){return s.run&&!s.air&&!s.airLine&&s.filtro==='limpo'&&s.v1&&s.v2&&s.v3&&s.tubo==='ok'&&s.selo==='ok'&&s.rotor==='ok'&&s.bacia==='ok'&&s.boia==='ok'&&!s.emerg&&!s.dren&&!s.secDren&&Math.abs(s.pd-3.2)<0.01},
+ isolated(s){return s.brk!=='on'&&s.lock&&s.ver},
+ hot:[['brk','Disjuntor da bomba'],['bac','Bacia da torre'],['boi','Boia'],['eme','Linha de emergência'],['v1','Válvula de sucção V1'],['fy','Filtro Y'],['bom','Bomba (respiro, dreno, selo)'],['ps','Manômetro de sucção'],['pd','Manômetro de recalque'],['v2','Válvula de recalque V2'],['tub','Tubulação de recalque'],['v3','Válvula V3 (adiante)'],['pur','Purgador do ponto alto'],['res','Bomba reserva']],
+ measure(s,tool,pt,G){
+  if(tool==='olho'){const m={brk:'Disjuntor '+(s.brk==='on'?'ligado':'desligado')+(s.lock?' · com cadeado':''),bac:'Nível da bacia: '+(s.bacia==='ok'?'normal':'BAIXO, a saída para a bomba está quase descoberta'),boi:'Boia '+(s.boia==='ok'?'subindo e descendo normal':'travada no alto com lodo: não deixa entrar água'),eme:'Linha de emergência '+(s.emerg?'ABERTA (enchendo)':'fechada'),v1:'V1 (sucção) '+(s.v1?'aberta':'FECHADA'),fy:'Filtro Y na sucção. Por fora não dá para ver a tela.',bom:'Selo: '+(s.selo==='vaza'&&(s.run||!s.drained)?'pingando/escorrendo água':'seco')+' · respiro fechado · dreno '+(s.dren?'aberto':'fechado'),ps:'Sucção: '+s.ps.toFixed(1)+' bar',pd:'Recalque: '+s.pd.toFixed(1)+' bar'+(s.air||s.airLine?' (oscilando)':''),v2:'V2 (recalque) '+(s.v2?'aberta':'FECHADA'),tub:s.tubo==='rompido'?(s.run&&s.v2?'Tubo rompido jorrando água!':'Trinca na tubulação, molhado em volta.'):'Tubulação sem vazamento.',v3:'V3 '+(s.v3?'aberta':'FECHADA'),pur:'Purgador manual no ponto alto do recalque.',res:'Bomba reserva '+(s.res?'RODANDO':'parada')};return{t:m[pt]}}
+  if(tool==='a'){if(pt!=='bom'&&pt!=='brk')return{t:'Use o alicate no cabo do motor da bomba.'};return{t:s.run?'Corrente: '+s.I+' A (placa 11,4 A)':'0 A — bomba parada',r:s.I+' A'}}
+  if(tool==='s'){if(pt!=='bom')return{t:'Escute na carcaça da bomba.'};if(!s.run)return{t:'Bomba parada.'};return{t:s.air?'Chiado e borbulhar: AR na bomba.':s.filtro==='sujo'?'Barulho de pedrinhas: CAVITAÇÃO.':!s.v2||!s.v3?'Som abafado, carcaça esquentando: vazão zero.':'Som contínuo de água: normal.'}}
+  if(tool==='t'){if(pt==='bom')return{t:s.run&&(!s.v2||!s.v3)?'Carcaça 68 °C (água parada aquecendo)':'Carcaça 31 °C',r:'°C'};return{t:'Tubulação 31 °C'}}
+  if(tool==='v'){if(pt!=='brk')return{t:'Meça a tensão nos bornes do disjuntor da bomba.'};const z=s.brk!=='on';if(z&&s.lock){s.ver=true;G.note('Ausência de tensão confirmada.')}return{t:'Saída do disjuntor: '+(z?'0 V':'380 V')+' entre fases',r:z?'0 V':'380 V'}}
+  return{t:'Essa ferramenta não ajuda neste ponto.'}},
+ actions(s,pt){const A=[];const add=(i,l)=>A.push([i,l]);
+  if(pt==='brk'){add(s.brk==='on'?'boff':'bon',s.brk==='on'?'Desligar a bomba principal':'Ligar a bomba principal');if(s.brk!=='on'&&!s.lock)add('lock','Colocar cadeado e etiqueta');if(s.lock){add('unlock','Retirar cadeado');add('verify','Testar ausência de tensão')}}
+  if(pt==='res')add(s.res?'resoff':'reson',s.res?'Desligar a bomba reserva':'Ligar a bomba reserva (setor continua atendido)');
+  if(pt==='boi')add('boia','Limpar e destravar a boia');
+  if(pt==='eme')add(s.emerg?'emoff':'emon',s.emerg?'Fechar a linha de emergência':'Abrir a linha de emergência (encher a bacia)');
+  if(pt==='bac')add('wait','Esperar a bacia encher');
+  if(pt==='v1')add(s.v1?'v1c':'v1o',s.v1?'Fechar V1':'Abrir V1');
+  if(pt==='v2')add(s.v2?'v2c':'v2o',s.v2?'Fechar V2':'Abrir V2');
+  if(pt==='v3')add(s.v3?'v3c':'v3o',s.v3?'Fechar V3':'Abrir V3');
+  if(pt==='fy')add('fclean','Abrir o filtro Y e lavar a tela');
+  if(pt==='bom'){add(s.dren?'drc':'dro',s.dren?'Fechar o dreno da carcaça':'Abrir o dreno da carcaça');add('vent','Abrir o respiro e tirar o ar (escorvar)');add('seal','Trocar o selo mecânico');add('rotor','Trocar o rotor')}
+  if(pt==='tub'){add(s.secDren?'sdc':'sdo',s.secDren?'Fechar o dreno do trecho':'Abrir o dreno do trecho entre V2 e V3');add('pipefix','Trocar o trecho rompido (luva de reparo)')}
+  if(pt==='pur')add('purge','Abrir o purgador e tirar o ar da linha');
+  return A},
+ act(s,id,G){const off=()=>{if(s.brk==='on'){G.viol('Mexeu na bomba com ela LIGADA: risco de mão nas partes girantes e jato de água.',3);return false}if(!s.lock||!s.ver)G.viol('Sem cadeado e/ou sem teste de ausência de tensão.',1);return true};
+  const iso=()=>s.v1===false&&s.v2===false;
+  switch(id){
+  case 'boff':s.brk='off';s.ver=false;s.run=false;return'Bomba principal desligada.'+(s.res?'':' (o chiller ficou sem água de condensação)');
+  case 'bon':if(s.lock)return'Tire o cadeado primeiro.';s.brk='on';this.sim(s);return'Bomba ligada. '+s.msg.join(' ');
+  case 'lock':s.lock=true;return'Cadeado colocado.';case 'unlock':s.lock=false;s.ver=false;return'Cadeado retirado.';
+  case 'verify':if(s.brk==='on')return'Está ligado!';s.ver=true;return'0 V confirmado na saída do disjuntor.';
+  case 'reson':s.res=true;G.flag('reserva');return'Bomba reserva ligada: o chiller continua com água.';case 'resoff':s.res=false;return'Bomba reserva desligada.';
+  case 'boia':s.boia='ok';return'Boia limpa e livre.'+(s.bacia==='baixa'?' Ela começou a encher a bacia, mas devagar.':'');
+  case 'emon':s.emerg=true;return'Linha de emergência aberta. Água entrando na bacia.';
+  case 'emoff':s.emerg=false;return'Linha de emergência fechada.';
+  case 'wait':if(s.emerg||s.boia==='ok'){s.bacia='ok';return'A bacia encheu e o nível está normal.'+(s.emerg?' Feche a linha de emergência!':'')}return'A bacia não enche: a boia está travada e a linha de emergência fechada.';
+  case 'v1c':s.v1=false;return'V1 fechada.';case 'v1o':s.v1=true;return'V1 aberta.'+(s.drained?' A água voltou para a bomba, mas ficou AR dentro dela.':'');
+  case 'v2c':s.v2=false;return'V2 fechada.';case 'v2o':s.v2=true;return'V2 aberta.';
+  case 'v3c':s.v3=false;return'V3 fechada.';case 'v3o':s.v3=true;if(s.secEmpty){s.airLine=true;s.secEmpty=false}return'V3 aberta.';
+  case 'dro':if(!iso()){G.viol('Abriu o dreno com as válvulas abertas: está drenando a rede inteira e alagando a casa de máquinas.',2);s.flood=true;return'Água não para de sair!'}s.dren=true;s.drained=true;return'Dreno aberto: carcaça e filtro esvaziaram.';
+  case 'drc':s.dren=false;return'Dreno fechado.';
+  case 'fclean':if(!off())return'';if(!iso()||!s.drained){G.viol('Abriu o filtro com pressão/água: jato na tampa.',2);return'Jato de água! Feche V1 e V2 e drene antes.'}if(s.filtro==='limpo')G.pen(5,'Filtro estava limpo');s.filtro='limpo';s.air=true;return'Tela lavada com escova (estava '+(s.filtro?'':'')+'cheia de lodo e pedaços de enchimento). Junta nova, tampa fechada.';
+  case 'vent':if(s.brk==='on')return'Desligue a bomba antes de abrir o respiro.';if(!s.v1||s.dren)return'Sem água chegando: abra V1 e feche o dreno antes.';if(s.bacia==='baixa'&&!s.emerg)return'A bacia está baixa: continua entrando ar. Encha a bacia primeiro.';s.air=false;s.drained=false;return'Respiro aberto até sair só água, sem bolhas. Respiro fechado. Bomba escorvada.';
+  case 'seal':if(!off())return'';if(!iso()||!s.drained){G.viol('Desmontou a bomba com água e pressão: alagou e espirrou.',2);return'Jato de água! Feche V1 e V2 e drene.'}if(s.selo==='ok')G.pen(10,'Selo bom trocado');s.selo='ok';s.air=true;return'Selo mecânico trocado (faces limpas, sem tocar com os dedos). Bomba montada e alinhada.';
+  case 'rotor':if(!off())return'';if(!iso()||!s.drained){G.viol('Desmontou a bomba com água e pressão.',2);return'Jato de água!'}if(s.rotor==='ok')G.pen(15,'Rotor bom trocado');s.rotor='ok';s.air=true;return'Rotor trocado.';
+  case 'sdo':if(s.v2||s.v3){G.viol('Abriu o dreno do trecho sem fechar V2 e V3.',1);return'Água não para de sair: isole o trecho.'}s.secDren=true;s.secEmpty=true;return'Trecho entre V2 e V3 drenado.';
+  case 'sdc':s.secDren=false;return'Dreno do trecho fechado.';
+  case 'pipefix':if(s.v2||s.v3||!s.secEmpty){G.viol('Tentou consertar o tubo com água e pressão.',2);return'Impossível: isole (feche V2 e V3) e drene o trecho.'}if(s.tubo==='ok')G.pen(10,'Tubo estava bom');s.tubo='ok';return'Trecho rompido cortado e trocado (luva de reparo). Teste de vazamento OK.';
+  case 'purge':if(s.airLine){s.airLine=false;return'Saiu ar pelo purgador até vir só água. Purgador fechado.'}return'Só saiu água: não tinha ar.';
+  }return''},
+ prepTest(s){if(s.lock)return'Retire o cadeado antes de testar.';if(s.dren||s.secDren)return'Tem dreno aberto!';s.brk='on';return''},
+ afterTest(s,G){if(s.res&&this.solved(s)){s.res=false;G.note('Bomba reserva desligada: a principal assumiu.')}if(s.emerg)G.note('Você esqueceu a linha de emergência aberta: a bacia vai transbordar.')},
+ svg(s,sel){const H=(id,x,y,w,h)=>'<rect class="hs'+(sel===id?' on':'')+'" data-h="'+id+'" x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="6"/>';
+  const vv=(x,y,open)=>'<path d="M'+(x-12)+' '+(y-8)+' L'+(x+12)+' '+(y+8)+' L'+(x+12)+' '+(y-8)+' L'+(x-12)+' '+(y+8)+'Z" fill="url(#gBrass)" stroke="#6b4e12"/><rect x="'+(x-2)+'" y="'+(y-22)+'" width="4" height="14" fill="#888"/><ellipse cx="'+x+'" cy="'+(y-22)+'" rx="12" ry="4" fill="'+(open?'#3a9a4a':'#c8262a')+'"/>';
+  const gg=(x,y,v,lab)=>'<circle cx="'+x+'" cy="'+y+'" r="16" fill="url(#gMetal)"/><circle cx="'+x+'" cy="'+y+'" r="12" fill="#fff" stroke="#333"/><line x1="'+x+'" y1="'+y+'" x2="'+(x+10*Math.cos((-210+Math.min(6,Math.max(-1,v))*40)*Math.PI/180))+'" y2="'+(y+10*Math.sin((-210+Math.min(6,Math.max(-1,v))*40)*Math.PI/180))+'" stroke="#c8262a" stroke-width="2"/><text x="'+x+'" y="'+(y-20)+'" class="sl">'+lab+' '+v.toFixed(1)+'</text>';
+  let o='<svg viewBox="0 0 360 330" class="simsv"><rect width="360" height="330" fill="url(#gBg)"/>';
+  // bacia
+  const lv=s.bacia==='ok'?150:205;o+='<rect x="8" y="120" width="96" height="110" rx="6" fill="#dfe8ec" stroke="#55626a"/><rect x="10" y="'+lv+'" width="92" height="'+(228-lv)+'" fill="#2a8fe0aa"/><text x="56" y="114" class="sl">Bacia da torre</text>';
+  o+='<line x1="30" y1="60" x2="30" y2="'+(lv-6)+'" stroke="url(#gPipe)" stroke-width="6"/><circle cx="40" cy="'+(lv-2)+'" r="7" fill="'+(s.boia==='ok'?'#e8b723':'#7a6a2a')+'"/><text x="30" y="56" class="sl">boia</text>';
+  o+='<path d="M86 40 V70 H70 V96" stroke="#2f8f4e" stroke-width="6" fill="none"/>'+vv(78,70,s.emerg)+'<text x="98" y="36" class="sl">emergência</text>'+(s.emerg?'<line x1="70" y1="100" x2="70" y2="'+lv+'" stroke="#2a8fe0" stroke-width="3" stroke-dasharray="4 3"/>':'');
+  // sucção
+  o+='<rect x="104" y="206" width="150" height="14" fill="url(#gPipe)"/>'+vv(124,213,s.v1)+'<text x="124" y="244" class="sl">V1</text>';
+  o+='<path d="M150 213 L170 238 L182 230 L162 207Z" fill="url(#gMetal)" stroke="#555"/><text x="168" y="256" class="sl">filtro Y</text>';
+  o+=gg(146,176,s.ps,'S');
+  // bomba
+  o+='<circle cx="226" cy="213" r="26" fill="url(#gCast)" stroke="#16324a"/><rect x="219" y="120" width="14" height="70" fill="url(#gPipe)"/><rect x="252" y="200" width="44" height="26" rx="6" fill="url(#gMotor)"/>'+(s.selo==='vaza'&&s.run?'<path d="M246 236 q4 8 0 12 q-4 -4 0 -12z" fill="#2a8fe0"/><path d="M252 246 q4 8 0 12 q-4 -4 0 -12z" fill="#2a8fe0"/>':'')+'<text x="226" y="262" class="sl">bomba</text>'+(s.run?'<circle cx="226" cy="213" r="6" fill="#fff"><animate attributeName="r" values="4;8;4" dur=".6s" repeatCount="indefinite"/></circle>':'');
+  o+=gg(258,150,s.pd,'R');
+  // recalque
+  o+='<rect x="219" y="96" width="14" height="30" fill="url(#gPipe)"/><rect x="219" y="90" width="136" height="14" fill="url(#gPipe)"/>'+vv(256,97,s.v2)+'<text x="256" y="76" class="sl">V2</text>'+vv(332,97,s.v3)+'<text x="332" y="76" class="sl">V3</text>';
+  if(s.tubo==='rompido')o+='<path d="M288 90 l6 -6 l6 6 l6 -6" stroke="#333" stroke-width="2" fill="none"/>'+(s.run&&s.v2?'<path d="M296 84 q10 -30 30 -40" stroke="#2a8fe0" stroke-width="4" fill="none"/>':'');
+  o+='<rect x="300" y="40" width="10" height="50" fill="url(#gPipe)"/><circle cx="305" cy="38" r="6" fill="url(#gBrass)"/><text x="305" y="26" class="sl">purgador</text>';
+  // reserva + disjuntor
+  o+='<rect x="300" y="250" width="54" height="40" rx="6" fill="'+(s.res?'#d4f0d6':'#eef2f4')+'" stroke="#55626a"/><text x="327" y="274" class="sl">reserva</text>';
+  o+='<rect x="120" y="270" width="40" height="50" rx="4" fill="url(#gWhite)" stroke="#888"/><rect x="132" y="'+(s.brk==='on'?278:296)+'" width="16" height="16" fill="'+(s.brk==='on'?'#2f8f4e':'#c8262a')+'"/>'+(s.lock?'<rect x="156" y="300" width="14" height="12" fill="url(#gBrass)"/>':'')+'<text x="140" y="268" class="sl">disjuntor</text>';
+  if(s.flood)o+='<rect x="0" y="300" width="360" height="30" fill="#2a8fe055"/>';
+  o+=H('bac',8,140,96,90)+H('boi',20,60,30,80)+H('eme',60,30,60,50)+H('v1',108,190,32,30)+H('fy',148,204,36,36)+H('ps',128,156,36,36)+H('bom',196,186,100,60)+H('pd',240,130,36,36)+H('v2',240,78,32,30)+H('tub',276,80,36,24)+H('v3',316,78,32,30)+H('pur',294,20,22,30)+H('res',300,250,54,40)+H('brk',116,266,48,56);
+  return o+'</svg>'},
+ status(s){return[['Bomba',s.run?'rodando':'parada'],['Sucção',s.ps.toFixed(1)+' bar'],['Recalque',s.pd.toFixed(1)+' bar'],['Reserva',s.res?'ligada':'parada']]}
+};
+/* ---------------- CENA 3: SPLIT ---------------- */
+const splitScene={
+ nome:'Ar-condicionado split (R-410A)',
+ init(f){const s={brk:'on',lock:false,ver:false,filtro:'limpo',cap:34.6,capDis:false,dreno:'ok',gas:'ok',vaz:false,fan:'ok',man:false,stage:'normal',n2ok:false,vac:false,run:false,dt:0,lp:0,hp:0,I:0,drip:false,ice:false};
+  if(f.filtro)s.filtro='sujo';if(f.cap)s.cap=22.1;if(f.dreno)s.dreno='entupido';if(f.gas){s.gas='baixa';s.vaz=true}if(f.fan)s.fan='parado';this.sim(s);return s},
+ sim(s){s.msg=[];s.run=false;s.dt=0;s.lp=0;s.hp=0;s.I=0;s.drip=false;s.ice=false;
+  if(s.brk!=='on'){s.msg.push('Aparelho desligado.');return}
+  if(s.stage!=='normal'){s.msg.push('O circuito de gás está aberto ou sem carga: não ligue o compressor.');return}
+  if(s.cap<31){s.I=0;s.msg.push('Ventilador da evaporadora gira, mas o compressor só dá um "tum" e não parte (ronca e desliga). Ar sai na temperatura da sala.');s.dt=1;return}
+  s.run=true;let dt=11,lp=120,hp=340,I=7.8;
+  if(s.fan==='parado'){hp=520;I=11.5;dt=4;s.msg.push('Ventilador da condensadora PARADO. Pressão de alta subindo; o compressor desarma pelo protetor depois de uns minutos.')}
+  if(s.gas==='baixa'){lp=75;hp=260;I=6.1;dt=4;s.ice=true;s.msg.push('Gela pouco; tubo de sucção com gelo na condensadora.')}
+  if(s.gas==='alta'){lp=150;hp=430;I=9.9;dt=7;s.msg.push('Pressões altas: carga de gás acima do correto.')}
+  if(s.filtro==='sujo'){dt=Math.min(dt,5);lp=Math.min(lp,95);s.ice=true;s.msg.push('Pouco ar saindo pela evaporadora; serpentina com gelo.')}
+  if(s.dreno==='entupido'){s.drip=true;s.msg.push('Depois de uns minutos começa a PINGAR água pela frente da evaporadora.')}
+  s.dt=dt;s.lp=lp;s.hp=hp;s.I=I;if(s.msg.length===0)s.msg.push('Funcionando: ar frio saindo.')},
+ solved(s){return s.run&&s.filtro==='limpo'&&s.cap>=31&&s.dreno==='ok'&&s.gas==='ok'&&!s.vaz&&s.fan==='ok'&&s.dt>=10},
+ isolated(s){return s.brk!=='on'&&s.lock&&s.ver},
+ hot:[['brk','Disjuntor do split'],['eva','Evaporadora (filtro, serpentina)'],['dre','Dreno'],['tem','Termômetros (retorno/insuflamento)'],['fla','Porcas (flanges) da evaporadora'],['val','Válvulas de serviço (manifold)'],['cap','Capacitor do compressor'],['cmp','Compressor'],['fan','Ventilador da condensadora'],['eti','Etiqueta da condensadora']],
+ measure(s,tool,pt,G){
+  if(tool==='olho')return{t:{brk:'Disjuntor '+(s.brk==='on'?'ligado':'desligado')+(s.lock?' · cadeado':''),eva:'Filtro: '+(s.filtro==='sujo'?'coberto de poeira grossa':'limpo')+(s.ice?' · gelo na serpentina':''),dre:s.drip?'Água pingando pela frente!':'Sem água pingando',tem:'Ligue o aparelho e use o termômetro.',fla:s.vaz?'Mancha de óleo numa das porcas.':'Porcas secas.',val:'Válvulas de serviço com tampa. Estado do gás: '+({normal:'circuito fechado',recolhido:'gás recolhido na condensadora',aberto:'flange aberto',n2:'com nitrogênio',vacuo:'em vácuo'}[s.stage]),cap:'Capacitor 35+5 µF 440 V'+(s.cap<31?' (parece normal por fora)':''),cmp:s.run?'Compressor rodando.':'Compressor parado.',fan:'Ventilador da condensadora '+(s.run?(s.fan==='ok'?'girando':'PARADO'):'parado'),eti:'Etiqueta: R-410A · carga 1,20 kg · 220 V · compressor RLA 8,5 A · capacitor 35+5 µF'}[pt]};
+  if(tool==='t'){if(pt!=='tem')return{t:'Use o termômetro no retorno e no insuflamento da evaporadora.'};if(!s.run)return{t:'Retorno 25 °C · insuflamento 24 °C (não está gelando).',r:'Δ 1 °C'};return{t:'Retorno 25 °C · insuflamento '+(25-s.dt)+' °C → diferença '+s.dt+' °C (normal: 8 a 12 °C)',r:'Δ '+s.dt+' °C'}}
+  if(tool==='p'){if(pt!=='val')return{t:'Ligue o manifold nas válvulas de serviço.'};if(s.stage!=='normal')return{t:'Manifold: '+({recolhido:'baixa ≈ 0 psi (linha vazia)',aberto:'0 psi',n2:'nitrogênio '+(s.n2ok?'segurando a pressão':'CAINDO (ainda vaza)'),vacuo:'vacuômetro 450 µm, segurando'}[s.stage])};if(!s.run)return{t:'Pressão parada ≈ '+(s.gas==='baixa'?'150':'225')+' psi (equalizada).',r:'psi'};return{t:'Baixa '+s.lp+' psi · Alta '+s.hp+' psi (R-410A típico: ~120 / ~340)',r:s.lp+'/'+s.hp}}
+  if(tool==='a'){if(pt!=='cmp')return{t:'Alicate no fio do compressor.'};return{t:s.run?'Compressor: '+s.I+' A (RLA 8,5 A)':(s.brk==='on'&&s.cap<31?'Pico de 38 A e cai para 0: não parte':'0 A'),r:s.I+' A'}}
+  if(tool==='c'){if(pt!=='cap')return{t:'O capacímetro (µF) é usado no capacitor.'};if(s.brk==='on'){G.viol('CHOQUE: mediu o capacitor com o aparelho ligado.',3);return{t:'—'}}if(!s.capDis){G.viol('Pegou no capacitor sem descarregar: levou choque da carga armazenada.',2);return{t:'Faísca! Descarregue antes.'}}return{t:'C-HERM: '+s.cap+' µF (etiqueta 35 µF ±5% = 33,3 a 36,8)',r:s.cap+' µF'}}
+  if(tool==='d'){if(pt!=='fla')return{t:'Passe o detector nas porcas e conexões.'};return{t:s.vaz?'Detector APITOU na porca da linha grossa da evaporadora.':'Sem vazamento.'}}
+  if(tool==='v'){if(pt!=='brk')return{t:'Meça na saída do disjuntor.'};const z=s.brk!=='on';if(z&&s.lock){s.ver=true;G.note('Ausência de tensão confirmada.')}return{t:z?'0 V':'220 V',r:z?'0 V':'220 V'}}
+  return{t:'Essa ferramenta não ajuda aqui.'}},
+ actions(s,pt){const A=[];const add=(i,l)=>A.push([i,l]);
+  if(pt==='brk'){add(s.brk==='on'?'boff':'bon',s.brk==='on'?'Desligar':'Ligar');if(s.brk!=='on'&&!s.lock)add('lock','Colocar cadeado e etiqueta');if(s.lock){add('unlock','Retirar cadeado');add('verify','Testar ausência de tensão')}}
+  if(pt==='eva')add('filt','Retirar, lavar e secar o filtro');
+  if(pt==='dre')add('drain','Limpar a bandeja e desentupir o dreno');
+  if(pt==='cap'){add('dis','Descarregar o capacitor com resistor');add('capnew','Trocar o capacitor (35+5 µF)')}
+  if(pt==='fan')add('fannew','Trocar o capacitor/motor do ventilador da condensadora');
+  if(pt==='val'){add('pd','Recolher o gás na condensadora (pump-down)');add('n2','Teste com nitrogênio');add('vac','Fazer vácuo');add('open','Abrir as válvulas de serviço');add('chg','Completar a carga por peso (balança)')}
+  if(pt==='fla')add('flare','Refazer o flange (flangeador e torquímetro)');
+  return A},
+ act(s,id,G){const off=()=>{if(s.brk==='on'){G.viol('CHOQUE: mexeu em parte elétrica com o split ligado.',3);return false}if(!s.lock||!s.ver)G.viol('Sem cadeado e/ou sem teste de ausência de tensão.',1);return true};
+  switch(id){
+  case 'boff':s.brk='off';s.ver=false;s.run=false;return'Split desligado.';
+  case 'bon':if(s.lock)return'Tire o cadeado primeiro.';s.brk='on';this.sim(s);return'Split ligado. '+s.msg.join(' ');
+  case 'lock':s.lock=true;return'Cadeado colocado.';case 'unlock':s.lock=false;s.ver=false;return'Cadeado retirado.';case 'verify':if(s.brk==='on')return'Está ligado!';s.ver=true;return'0 V confirmado.';
+  case 'filt':if(s.brk==='on')G.viol('Tirou o filtro com o aparelho ligado (poeira na serpentina e risco na turbina).',1);if(s.filtro==='limpo')G.pen(3,'Filtro já estava limpo');s.filtro='limpo';return'Filtro aspirado, lavado com detergente neutro e seco à sombra.';
+  case 'drain':if(!off())return'';s.dreno='ok';return'Bandeja limpa e dreno desentupido. Teste com água: escoou.';
+  case 'dis':if(!off())return'';s.capDis=true;return'Capacitor descarregado com resistor.';
+  case 'capnew':if(!off())return'';if(!s.capDis){G.viol('Trocou o capacitor sem descarregar.',2)}if(s.cap>=31)G.pen(10,'Capacitor bom trocado');s.cap=35.1;return'Capacitor 35+5 µF novo instalado na mesma ligação.';
+  case 'fannew':if(!off())return'';if(s.fan==='ok')G.pen(10,'Ventilador estava bom');s.fan='ok';return'Capacitor do ventilador trocado; a hélice gira livre.';
+  case 'pd':if(s.stage!=='normal')return'O gás já foi recolhido.';if(s.brk!=='on'||s.cap<31)return'Para recolher na condensadora o compressor precisa estar rodando.';s.stage='recolhido';s.brk='off';s.run=false;return'Fechou a linha fina, esperou a baixa chegar perto de 0 e fechou a grossa. Gás guardado na condensadora. Split desligado.';
+  case 'flare':if(s.stage==='normal'){G.viol('Abriu o flange com gás no circuito: soltou gás refrigerante no ar (proibido).',2);s.gas='baixa';s.stage='aberto';s.vaz=false;return'Pssssss... gás perdido.'}if(!off())return'';s.vaz=false;s.stage='aberto';return'Flange cortado e refeito com flangeador, óleo próprio e torquímetro.';
+  case 'n2':if(s.stage==='normal')return'Não faça teste de nitrogênio com o gás no circuito: recolha antes.';s.stage='n2';s.n2ok=!s.vaz;return s.n2ok?'Nitrogênio na linha: pressão segurou 15 minutos. Sem vazamento.':'A pressão do nitrogênio CAIU: ainda tem vazamento.';
+  case 'vac':if(s.stage==='normal')return'O circuito está com gás.';if(s.vaz){s.stage='vacuo';s.vac=false;return'O vácuo não segura: sobe sozinho (vazamento).'}s.stage='vacuo';s.vac=true;if(!s.n2ok)G.pen(5,'Pulou o teste com nitrogênio');return'Vácuo de 450 µm, segurou. Linha e evaporadora sem ar e sem umidade.';
+  case 'open':if(s.stage==='normal')return'Já está aberto.';if(!s.vac){G.viol('Abriu o gás sem vácuo: ar e umidade entraram no circuito.',2);s.gas='contaminado'}s.stage='normal';return'Válvulas de serviço abertas: o gás guardado voltou para o circuito.';
+  case 'chg':if(s.stage!=='normal')return'Termine o reparo antes de carregar.';if(s.gas==='baixa'){s.gas='ok';return'Cilindro na balança: completou o que faltava até a carga da etiqueta (1,20 kg).'}G.pen(15,'Colocou gás sem precisar');s.gas='alta';return'Gás colocado além da carga certa.';
+  }return''},
+ prepTest(s){if(s.lock)return'Retire o cadeado antes.';if(s.stage!=='normal')return'O circuito de gás não está fechado/carregado.';if(s.gas==='contaminado')return'O circuito foi contaminado com ar e umidade: refaça recolhimento, vácuo e carga (nível falhou).';s.brk='on';return''},
+ svg(s,sel){const H=(id,x,y,w,h)=>'<rect class="hs'+(sel===id?' on':'')+'" data-h="'+id+'" x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="6"/>';
+  let o='<svg viewBox="0 0 360 330" class="simsv"><rect width="360" height="330" fill="url(#gBg)"/><line x1="0" y1="130" x2="200" y2="130" stroke="#c9b98a" stroke-width="2"/><text x="60" y="146" class="sl">parede da sala</text>';
+  o+='<rect x="10" y="30" width="180" height="62" rx="18" fill="url(#gWhite)" stroke="#8b959b"/><rect x="30" y="38" width="140" height="22" rx="3" fill="'+(s.filtro==='sujo'?'#9a8f7a':'#dff0ff')+'" stroke="#2a6fd0"/><text x="100" y="53" class="sl">filtro</text>'+(s.ice?'<rect x="30" y="62" width="140" height="8" fill="#e8f6ff"/>':'')+'<path d="M40 92 q60 22 120 0" stroke="'+(s.run?'#2a8fe0':'#aaa')+'" stroke-width="3" fill="none"/>'+(s.drip?'<path d="M100 98 q4 8 0 12 q-4 -4 0 -12z" fill="#2a8fe0"/><path d="M118 112 q4 8 0 12 q-4 -4 0 -12z" fill="#2a8fe0"/>':'');
+  o+='<path d="M186 80 Q200 110 200 170" stroke="#9aa4aa" stroke-width="4" fill="none"/><text x="214" y="160" class="sl">dreno</text>';
+  o+='<rect x="18" y="104" width="24" height="16" rx="3" fill="#fff" stroke="#555"/><text x="30" y="116" class="sw2">°C</text>';
+  o+='<circle cx="176" cy="40" r="6" fill="url(#gBrass)"/><circle cx="176" cy="54" r="6" fill="url(#gBrass)"/>'+(s.vaz?'<ellipse cx="182" cy="58" rx="6" ry="3" fill="#7a5a14" opacity=".6"/>':'');
+  o+='<path d="M182 40 H240 V210 M182 54 H230 V210" stroke="url(#gMetal)" stroke-width="5" fill="none"/>';
+  o+='<rect x="200" y="200" width="150" height="110" rx="6" fill="url(#gWhite)" stroke="#8b959b"/><circle cx="300" cy="255" r="40" fill="#cfd8dc" stroke="#555"/><g class="'+(s.run&&s.fan==='ok'?'spin':'')+'" style="transform-origin:300px 255px"><path d="M300 220 v70 M265 255 h70" stroke="#55626a" stroke-width="6"/></g>';
+  o+='<rect x="210" y="250" width="34" height="46" rx="14" fill="url(#gDark)"/><text x="227" y="306" class="sl">compr.</text><rect x="214" y="212" width="20" height="30" rx="6" fill="#9aa4aa" stroke="#555"/><text x="224" y="206" class="sl">cap</text>';
+  o+='<rect x="250" y="208" width="30" height="20" rx="3" fill="url(#gBrass)"/><text x="265" y="200" class="sl">válvulas</text><rect x="318" y="212" width="26" height="18" fill="#fff" stroke="#999"/><text x="331" y="224" class="sw2">etiq.</text>';
+  o+='<rect x="300" y="40" width="40" height="50" rx="4" fill="url(#gWhite)" stroke="#888"/><rect x="312" y="'+(s.brk==='on'?48:66)+'" width="16" height="16" fill="'+(s.brk==='on'?'#2f8f4e':'#c8262a')+'"/>'+(s.lock?'<rect x="336" y="72" width="14" height="12" fill="url(#gBrass)"/>':'')+'<text x="320" y="34" class="sl">disjuntor</text>';
+  o+=H('eva',10,28,160,50)+H('dre',150,90,80,80)+H('tem',10,96,44,30)+H('fla',164,30,30,36)+H('val',246,196,40,36)+H('cap',208,196,32,50)+H('cmp',206,246,44,60)+H('fan',262,216,80,80)+H('eti',314,208,34,26)+H('brk',296,36,48,58);
+  return o+'</svg>'},
+ status(s){return[['Split',s.run?'rodando':'parado'],['Δ ar',s.dt+' °C'],['Pressões',s.run?s.lp+'/'+s.hp+' psi':'—'],['Gás',{normal:'circuito fechado',recolhido:'recolhido',aberto:'aberto',n2:'nitrogênio',vacuo:'vácuo'}[s.stage]]]}
+};
+const SC={motor:motorScene,bomba:pumpScene,split:splitScene};
+const TOOLS={motor:[['olho','👁 Olhar'],['mao','✋ Ação'],['v','Multímetro V~'],['o','Multímetro Ω'],['a','Alicate A'],['m','Megômetro'],['t','Termovisor'],['s','Estetoscópio']],bomba:[['olho','👁 Olhar'],['mao','✋ Ação'],['v','Multímetro V~'],['a','Alicate A'],['s','Estetoscópio'],['t','Termômetro']],split:[['olho','👁 Olhar'],['mao','✋ Ação'],['v','Multímetro V~'],['t','Termômetro'],['p','Manifold'],['a','Alicate A'],['c','Multímetro µF'],['d','Detector de vazamento']]};
+/* ---------------- NÍVEIS ---------------- */
+const LV=[
+ {sc:'motor',f:{fuse:1},t:'Bomba roncando',ch:'A bomba de água gelada começou a roncar e o relé térmico desarma. O operador já rearmou duas vezes.',h:['Motor que ronca e não gira direito costuma estar com falta de fase.','Meça a tensão em V~ na saída do Q1 e depois na saída dos fusíveis. Compare as três leituras.','Com tudo desligado e bloqueado, meça os fusíveis em Ω: o que der OL está queimado.'],p:['Desligue Q1, coloque cadeado e teste ausência de tensão','Meça os fusíveis em Ω (OL = queimado)','Troque o fusível queimado por um igual','Retire o cadeado, rearme o relé e teste'],d:1},
+ {sc:'bomba',f:{v2closed:true},t:'Chiller sem água',ch:'Depois da manutenção de ontem, o chiller desarma por falta de vazão de condensação. A bomba está ligada.',h:['Olhe os manômetros: pressão alta e corrente baixa é sinal de vazão zero.','Alguma válvula pode ter ficado fechada depois da manutenção.'],p:['Olhe o manômetro de recalque (alto) e a corrente (baixa)','Confira as válvulas: V2 ficou fechada','Abra V2 e teste'],d:1},
+ {sc:'split',f:{filtro:true},t:'Quarto quente',ch:'O paciente do quarto 12 reclama que o ar está fraco e não gela.',h:['Comece pelo mais simples: o filtro.','Meça a diferença de temperatura entre o retorno e o insuflamento.'],p:['Meça a diferença de temperatura (pequena)','Olhe o filtro: sujo','Desligue e lave o filtro','Ligue e teste: diferença de 8 a 12 °C'],d:1},
+ {sc:'motor',f:{coil:true},t:'Contator não fecha',ch:'O ventilador da torre não liga. O operador aperta Liga e nada acontece.',h:['Veja se tem tensão na bobina A1-A2 quando aperta Liga.','Com tensão na bobina e o contator parado, o problema é a bobina. Meça em Ω desligado.'],p:['Meça V~ na bobina A1-A2 com o Liga apertado (220 V)','Desligue, bloqueie e teste ausência de tensão','Meça a bobina em Ω: OL = aberta','Troque o contator e teste'],d:2},
+ {sc:'bomba',f:{filtro:true},t:'Barulho de cascalho',ch:'A bomba de condensação faz barulho de pedrinhas e o chiller está com pressão de alta subindo.',h:['Barulho de pedrinhas é cavitação: falta água chegando na sucção.','Olhe o manômetro de sucção: em vácuo indica filtro entupido.','Para abrir o filtro: ligue a reserva, desligue e bloqueie, feche V1 e V2, drene. Depois tire o ar!'],p:['Ligue a bomba reserva','Desligue a principal, cadeado e teste de ausência de tensão','Feche V1 e V2 e abra o dreno','Abra o filtro Y e lave a tela','Feche o dreno, abra V1, tire o ar pelo respiro, abra V2','Retire o cadeado e teste'],d:2},
+ {sc:'split',f:{dreno:true},t:'Pingando no corredor',ch:'O split do posto de enfermagem está pingando água no chão.',h:['Água pingando com o ar gelando normal: dreno.','Desligue com bloqueio antes de mexer na bandeja.'],p:['Ligue e confirme que gela (não é gelo)','Desligue, cadeado, teste ausência de tensão','Limpe a bandeja e desentupa o dreno','Retire o cadeado e teste'],d:2},
+ {sc:'bomba',f:{selo:true},t:'Selo vazando',ch:'Tem água escorrendo embaixo da bomba de condensação. Programe a troca do selo sem deixar o chiller parar.',h:['Ligue a bomba reserva antes de parar a principal.','Isole: cadeado, válvulas fechadas e carcaça drenada.','Depois de montar, a bomba fica cheia de ar: abra V1 e tire o ar pelo respiro antes de ligar.'],p:['Ligue a reserva','Desligue, cadeado, teste de ausência de tensão','Feche V1 e V2, abra o dreno','Troque o selo','Feche o dreno, abra V1, respiro até sair só água, abra V2','Retire o cadeado e teste'],d:3},
+ {sc:'motor',f:{ftSet:8},t:'Desarma toda tarde',ch:'O motor da bomba roda bem, mas o relé térmico desarma depois de alguns minutos, todos os dias.',h:['Compare o ajuste do relé com a corrente da placa do motor.','Meça a corrente com o alicate: se estiver normal, o ajuste está errado.'],p:['Leia a placa do motor (In 11,4 A em 380 V)','Meça a corrente com o motor rodando','Ajuste o relé em 11,4 A, rearme e teste'],d:3},
+ {sc:'split',f:{cap:true},t:'Compressor não parte',ch:'O split da farmácia liga, ventila, mas não gela. A condensadora faz um "tum" e para.',h:['O alicate mostra pico alto e o compressor não parte: capacitor ou compressor.','Capacitor guarda carga mesmo desligado: descarregue antes de medir.'],p:['Desligue, cadeado, teste ausência de tensão','Descarregue o capacitor','Meça em µF (abaixo da faixa = fraco)','Troque o capacitor, retire o cadeado e teste'],d:3},
+ {sc:'bomba',f:{tubo:true},t:'Tubo rompido',ch:'A tubulação de recalque rompeu entre V2 e V3 e está alagando a casa de máquinas!',h:['Primeiro pare o vazamento: ligue a reserva? Não adianta, o tubo é comum. Desligue a bomba e feche V2 e V3.','Drene o trecho antes de consertar.','Depois de encher de novo, sobra ar no ponto alto: use o purgador.'],p:['Desligue a bomba, cadeado, teste de ausência de tensão','Feche V2 e V3','Abra o dreno do trecho','Troque o trecho rompido','Feche o dreno do trecho, abra V2 e V3','Tire o ar pelo purgador','Retire o cadeado e teste'],d:4},
+ {sc:'motor',f:{seized:true},t:'Motor travado',ch:'O motor da bomba ronca e não gira. O relé já foi rearmado várias vezes.',h:['Com tudo bloqueado, gire o eixo à mão.','Eixo duro com ruído: rolamento.'],p:['Desligue, cadeado e teste de ausência de tensão','Gire o eixo à mão (duro)','Troque os rolamentos','Retire o cadeado, rearme o relé e teste'],d:4},
+ {sc:'motor',f:{ins:0.3},t:'Disjuntor desarma',ch:'O disjuntor Q1 do motor desarma com um estalo toda vez que ligam a bomba. Choveu forte ontem.',h:['Disjuntor que desarma na hora da partida: curto ou fuga para a terra.','Use o megômetro no motor, mas só com os cabos desconectados.'],p:['Desligue, cadeado e teste de ausência de tensão','Desconecte os cabos do motor','Megômetro: valor perigoso','Troque ou mande secar/rebobinar o motor','Reconecte, retire o cadeado, rearme Q1 e teste'],d:4},
+ {sc:'bomba',f:{boia:true},t:'Torre secou',ch:'A bacia da torre secou. A bomba está ligada, chiando, e o chiller parou.',h:['Desligue a bomba: ela está puxando ar e vai estragar o selo.','A boia pode estar travada. A linha de emergência enche mais rápido, mas feche depois!','Depois de encher a bacia, tire o ar da bomba pelo respiro.'],p:['Desligue a bomba','Limpe a boia e/ou abra a linha de emergência','Espere a bacia encher e feche a emergência','Tire o ar pelo respiro','Teste'],d:5},
+ {sc:'split',f:{gas:true},t:'Vazamento de gás',ch:'O split do centro de imagem gela pouco e tem gelo no tubo da condensadora.',h:['Meça as pressões com o manifold: baixa e alta abaixo do normal.','Procure o vazamento com o detector antes de mexer em gás.','Ordem: recolher o gás, desligar/bloquear, refazer o flange, nitrogênio, vácuo, abrir válvulas, completar por peso.'],p:['Manifold: pressões baixas','Detector: vazamento no flange','Recolha o gás (pump-down)','Cadeado e teste de ausência de tensão','Refaça o flange','Teste com nitrogênio','Faça vácuo','Abra as válvulas de serviço','Complete a carga por peso','Retire o cadeado e teste'],d:5},
+ {sc:'motor',f:{rede:2},t:'Falta de fase de verdade',ch:'Vários motores do prédio estão roncando. Este também.',h:['Meça na ENTRADA do quadro antes de abrir qualquer coisa.','Se falta fase já na entrada, o problema não é do seu quadro.'],p:['Meça V~ na entrada (falta uma fase)','Chame a manutenção elétrica predial','Rearme o relé e teste'],d:5},
+ {sc:'motor',f:{loose:1,seq:true},t:'Duas falhas',ch:'Depois de uma troca de motor feita por terceiros, a bomba às vezes para sozinha e a pressão nunca sobe.',h:['Pressão não sobe com motor rodando: veja o sentido de giro.','Para a parada intermitente, use o termovisor no quadro com o motor rodando.'],p:['Rode e veja a seta: sentido invertido','Termovisor no contator: borne quente','Desligue, cadeado, teste de ausência de tensão','Reaperte os bornes','Inverta duas fases','Retire o cadeado e teste'],d:6}
+];
+/* ---------------- MOTOR DO JOGO ---------------- */
+const hooks={};let st=null,L=null,li=0,sel=null,tool='olho',score=100,log=[],hints=0,dead=false,done=false,flags={},prog={};
+try{prog=JSON.parse(localStorage.getItem('simprog')||'{}')}catch(_){prog={}}
+const G={viol(msg,sev){add('⚠️ SEGURANÇA: '+msg,'bad');score-=sev>=3?100:sev===2?25:10;if(sev>=3||(sev===2&&L.d>=4)){dead=true;add('❌ Missão encerrada por falha de segurança. Tente de novo.','bad')}},pen(n,why){score-=n;add('−'+n+' pontos: '+why,'warn')},note(m){add('ℹ️ '+m,'info')},flag(k){flags[k]=1}};
+function add(t,c){log.unshift([t,c||''])}
+function $s(q){return document.querySelector(q)}
+function start(i,rand){li=i;L=rand?rand:LV[i];st=SC[L.sc].init(L.f);sel=null;tool='olho';score=100;log=[];hints=0;dead=false;done=false;flags={};add('📋 Chamado: '+L.ch,'info');draw();$s('#simPlay').hidden=false;$s('#simMenu').hidden=true;$s('#sim').scrollTop=0}
+function menu(){$s('#simPlay').hidden=true;$s('#simMenu').hidden=false;$s('#simLv').innerHTML=LV.map((l,i)=>{const p=prog[i];return '<button class="slv" data-i="'+i+'"><span class="sd">'+'●'.repeat(l.d)+'</span><b>'+(i+1)+'. '+e(l.t)+'</b><small>'+e(SC[l.sc].nome)+'</small><span class="ss">'+(p?'★'.repeat(p)+'☆'.repeat(3-p):'')+'</span></button>'}).join('')}
+function draw(){const S=SC[L.sc];$s('#simH').textContent=(L.rand?'Aleatório':'Nível '+(li+1))+' · '+L.t;$s('#simPts').textContent=Math.max(0,score)+' pts';
+ $s('#simCh').textContent=L.ch;$s('#simSvg').innerHTML=S.svg(st,sel);
+ $s('#simSt').innerHTML=S.status(st).map(([a,b])=>'<span><b>'+e(a)+':</b> '+e(b)+'</span>').join('');
+ $s('#simTools').innerHTML=TOOLS[L.sc].map(([k,n])=>'<button data-t="'+k+'" aria-pressed="'+(k===tool)+'">'+e(n)+'</button>').join('');
+ $s('#simSel').textContent=sel?'Selecionado: '+(S.hot.find(h=>h[0]===sel)||['',''])[1]:'Toque numa peça do desenho.';
+ let acts='';if(sel&&tool==='mao'&&!dead&&!done)acts=S.actions(st,sel).map(([id,l])=>'<button data-a="'+id+'">'+e(l)+'</button>').join('');$s('#simAct').innerHTML=acts;$s('#simAct').hidden=!acts;
+ {const z=log[0]||['',''];$s('#simLast').textContent=z[0];$s('#simLast').className='simlast'+(z[1]==='bad'?' bad':'')}$s('#simLog').innerHTML=log.slice(0,30).map(([t,c])=>'<li class="'+c+'">'+e(t)+'</li>').join('');
+ $s('#simHint').disabled=dead||done;$s('#simTest').disabled=dead||done;$s('#simEnd').hidden=!(dead||done);
+ $s('#simEnd').innerHTML=done?'<b>Resolvido! '+'★'.repeat(stars())+'☆'.repeat(3-stars())+'</b> '+Math.max(0,score)+' pontos.'+(L.rand?'':' <button id="simNext">Próximo nível →</button>')+' <button id="simRetry">Jogar de novo</button>':dead?'<b>Falhou.</b> <button id="simRetry">Tentar de novo</button>':''}
+function stars(){return score>=85?3:score>=60?2:1}
+function tap(h){sel=h;const S=SC[L.sc];if(tool!=='mao'&&!dead&&!done){const r=S.measure(st,tool,h,G);if(r&&r.t)add((TOOLS[L.sc].find(t=>t[0]===tool)||['',''])[1]+' em '+(S.hot.find(x=>x[0]===h)||['',''])[1]+': '+r.t,'read')}draw()}
+function doAct(id){const S=SC[L.sc];const m=S.act(st,id,G);if(m)add('✋ '+m,'act');draw()}
+function test(){const S=SC[L.sc];const p=S.prepTest(st);if(p){add('🔒 '+p,'warn');draw();return}
+ S.sim(st);add('▶ Teste: '+st.msg.join(' '),'act');if(S.afterTest)S.afterTest(st,G);
+ if(S.solved(st)){if(L.sc==='bomba'&&!flags.reserva&&[4,6].includes(li)){G.pen(10,'O chiller ficou sem água durante o serviço (não usou a reserva)')}done=true;const sr=stars();if(!L.rand){prog[li]=Math.max(prog[li]||0,sr);try{localStorage.setItem('simprog',JSON.stringify(prog))}catch(_){}}add('✅ Equipamento funcionando normal. Chamado encerrado!','ok')}else{score-=5;add('Ainda não está resolvido (−5). Continue investigando.','warn')}draw()}
+function hint(){const i=Math.min(hints,L.h.length);if(hints<L.h.length){add('💡 Dica: '+L.h[hints],'info');score-=L.d>=3?10:5}else{add('📖 Passo a passo: '+L.p.map((x,j)=>(j+1)+') '+x).join(' · '),'info');if(hints===L.h.length)score-=L.d>=3?20:10}hints++;draw()}
+function rand(){const pool=LV.filter(l=>l.d<=6);const b=pool[Math.floor(Math.random()*pool.length)];start(0,Object.assign({},b,{rand:true,t:'Chamado surpresa',ch:'Chamado surpresa: '+b.ch}))}
+function bind(){const root=$s('#sim');
+ root.addEventListener('click',ev=>{const t=ev.target;const hs=t.closest&&t.closest('[data-h]');if(hs){tap(hs.dataset.h);return}
+  const b=t.closest&&t.closest('button');if(!b)return;
+  if(b.dataset.t){tool=b.dataset.t;if(sel&&tool!=='mao')tap(sel);else draw();return}
+  if(b.dataset.a){doAct(b.dataset.a);return}
+  if(b.dataset.i!==undefined&&b.classList.contains('slv')){start(+b.dataset.i);return}
+  if(b.id==='simTest')test();else if(b.id==='simHint')hint();else if(b.id==='simBack')menu();else if(b.id==='simNext'){if(li+1<LV.length)start(li+1);else menu()}else if(b.id==='simRetry'){L.rand?start(0,L):start(li)}else if(b.id==='simRand')rand();else if(b.id==='simClose'){(hooks.close||close)()}else if(b.id==='simHelp'){$s('#simHow').hidden=!$s('#simHow').hidden}})}
+function open(){$s('#sim').hidden=false;document.body.style.overflow='hidden';menu()}
+function close(){$s('#sim').hidden=true;document.body.style.overflow=''}
+return{open,close,bind,hooks,LV,SC,_:{start,tap,doAct,test,setTool:t=>{tool=t},get:()=>({st,score,dead,done,log})}};
+})();
+
+SIMG.bind();SIMG.hooks.close=()=>{if(NAV.length&&NAV[NAV.length-1].tag==='sim')history.back();else SIMG.close()};
+$('#openSim').onclick=()=>{navPush('sim',()=>SIMG.close());SIMG.open()};
 const route=()=>{const id=location.hash.slice(1),e=EQ.find(x=>x.id===id)||EQ[0];if(cur&&cur.id===e.id&&ok)return;load(id)};
 window.addEventListener('hashchange',route);
 try{init()}catch(err){view.insertAdjacentHTML('beforeend','<p class="err">O desenho não abriu neste aparelho. O caminho e o checklist continuam funcionando aqui.</p>')}
