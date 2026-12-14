@@ -26,6 +26,10 @@ h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;line-height:1.05;lette
 .say[aria-pressed=true]{background:var(--cold);color:#fff}
 .hrow{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 .saymsg{font-size:14px;color:var(--hot);margin:6px 0 0}
+.sayrow{display:flex;justify-content:flex-end;margin:4px 0 6px}.ehead .say{margin-left:auto}section.band h2 + .say{margin:0 0 10px}
+#vozBtn{position:fixed;left:12px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:41;min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:700 15px Barlow,sans-serif;box-shadow:0 3px 12px #0003;cursor:pointer}
+#vozBox{position:fixed;left:10px;right:10px;bottom:calc(70px + env(safe-area-inset-bottom,0px));z-index:95;max-width:460px;max-height:75vh;overflow:auto;box-shadow:0 8px 30px #0005}
+#vozBox label{display:block;margin:10px 0;font-weight:700}#vozBox select,#vozBox input[type=range]{display:block;width:100%;margin-top:6px;min-height:40px;font:16px Barlow,sans-serif}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -1089,18 +1093,45 @@ function compSVG(k,tst){let s='<svg viewBox="'+(tst?'0 0 260 360':'0 130 260 240
   else s+=pr(a[0][0],a[0][1],'#222',a[0][0]<a[1][0])+pr(a[1][0],a[1][1],'#d33',a[1][0]<a[0][0])}
  return s+'</svg>'}
 
-const TTS=window.speechSynthesis;let sayBtn=null,voice=null;
-const pickV=()=>{if(!TTS)return;const v=TTS.getVoices();voice=v.find(x=>/pt-BR/i.test(x.lang))||v.find(x=>/^pt/i.test(x.lang))||null};
-if(TTS){pickV();TTS.onvoiceschanged=pickV}
-function clean(t){return t.replace(/•\)\)\)/g,' continuidade ').replace(/kΩ/g,' quilo-ohms').replace(/MΩ/g,' megaohms').replace(/Ω/g,' ohms').replace(/µF/g,' microfarads').replace(/V⎓/g,'V contínuo').replace(/V~/g,'V alternado').replace(/A~/g,'amperes').replace(/°C/g,' graus').replace(/±/g,' mais ou menos ').replace(/(\w)–(\w)/g,'$1 a $2').replace(/✕/g,'').replace(/\s+/g,' ').trim()}
-function textOf(el){const c=el.cloneNode(true);c.querySelectorAll('button,svg,.say').forEach(x=>x.remove());c.querySelectorAll('li,p,h2,h3,dt,dd,summary,.st,b').forEach(x=>x.append('. '));return clean(c.textContent).replace(/(\.\s*){2,}/g,'. ')}
-function stopSay(){if(TTS)TTS.cancel();if(sayBtn){sayBtn.setAttribute('aria-pressed','false');sayBtn.querySelector('span').textContent=sayBtn.dataset.lab;sayBtn=null}}
-function say(btn){const was=sayBtn===btn;stopSay();if(was)return;
- if(!TTS||typeof SpeechSynthesisUtterance==='undefined'){if(!btn.nextElementSibling||!btn.nextElementSibling.classList.contains('saymsg')){btn.insertAdjacentHTML('afterend','<p class="saymsg">O app do Claude não tem voz. Copie o link e cole no Chrome para ouvir. <button class="x cpl" type="button">Copiar link</button></p>');const c=btn.nextElementSibling.querySelector('.cpl');c.onclick=()=>{const u='https://claude.ai/artifact/GRf8mqtx5Lrm5bSKAdLF7G';(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>{c.textContent='Link copiado'},()=>{c.outerHTML='<b style="user-select:all">'+u+'</b>'})}}return}
- const src=btn.dataset.src,el=src==='details'?btn.closest('details'):document.querySelector(src);if(!el)return;
- const parts=textOf(el).match(/[^.!?]+[.!?]*/g)||[];if(!parts.length)return;
- btn.dataset.lab=btn.dataset.lab||btn.querySelector('span').textContent;btn.setAttribute('aria-pressed','true');btn.querySelector('span').textContent='Parar';sayBtn=btn;
- parts.forEach((t,i)=>{const u=new SpeechSynthesisUtterance(t.trim());u.lang='pt-BR';if(voice)u.voice=voice;u.rate=.95;if(i===parts.length-1)u.onend=()=>{if(sayBtn===btn)stopSay()};TTS.speak(u)})}
+const TTS=window.speechSynthesis;let sayBtn=null,voice=null,sayTok=0,keepT=null;
+let VZ={v:'',r:.9,p:.8};try{Object.assign(VZ,JSON.parse(localStorage.getItem('voz')||'{}'))}catch(e){}
+const saveVZ=()=>{try{localStorage.setItem('voz',JSON.stringify(VZ))}catch(e){}};
+const MALE=/antonio|ant[oô]nio|daniel|felipe|f[aá]bio|ricardo|donato|val[eé]rio|humberto|j[uú]lio|nicolau|male|masc|ptd|ptc/i;
+const ptVoices=()=>TTS?TTS.getVoices().filter(x=>/^pt/i.test(x.lang)).sort((a,b)=>(/pt-BR/i.test(b.lang)-/pt-BR/i.test(a.lang))):[];
+const pickV=()=>{if(!TTS)return;const v=ptVoices();voice=(VZ.v&&v.find(x=>x.name===VZ.v))||v.find(x=>/pt-BR/i.test(x.lang)&&MALE.test(x.name))||v.find(x=>/pt-BR/i.test(x.lang))||v[0]||null;fillVoz()};
+if(TTS){pickV();TTS.onvoiceschanged=pickV;setTimeout(pickV,800)}
+function clean(t){return t.replace(/•\)\)\)/g,' continuidade ').replace(/kΩ/g,' quilo-ohms').replace(/MΩ/g,' megaohms').replace(/Ω/g,' ohms').replace(/µF/g,' microfarads').replace(/V⎓/g,'V contínuo').replace(/V~/g,'V alternado').replace(/A~/g,'amperes').replace(/m³\/h/g,' metros cúbicos por hora').replace(/kgf\/cm²/g,' quilos por centímetro quadrado').replace(/\bmca\b/g,' metros de coluna de água').replace(/°C/g,' graus').replace(/±/g,' mais ou menos ').replace(/≈/g,' cerca de ').replace(/~(?=\s?\d)/g,'cerca de ').replace(/≤/g,' até ').replace(/≥/g,' pelo menos ').replace(/→|➜|⟶/g,' para ').replace(/×/g,' vezes ').replace(/÷/g,' dividido por ').replace(/(\w)–(\w)/g,'$1 a $2').replace(/[✕✔✘✓◆◇⭕●○▶◀↻←↑↓]/g,' ').replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE0F}\u{200D}\u{20E3}]/gu,' ').replace(/\s+/g,' ').trim()}
+function textOf(el){const c=el.cloneNode(true);c.querySelectorAll('svg,.say,canvas,script,style,.saymsg,button.x,button.lnk,.ebtn,.simbtns,.vbtns,[aria-hidden=true]').forEach(x=>x.remove());c.querySelectorAll('li,p,h2,h3,h4,dt,dd,summary,.st,.estep,b,td,th,tr,button').forEach(x=>x.append('. '));return clean(c.textContent).replace(/(\.\s*){2,}/g,'. ').replace(/:\s*\./g,':')}
+function chunks(t){const out=[];(t.match(/[^.!?;]+[.!?;]*/g)||[]).forEach(p=>{p=p.trim();if(!p||!/[\p{L}\d]/u.test(p))return;while(p.length>180){let k=p.lastIndexOf(',',180);if(k<60)k=p.lastIndexOf(' ',180);if(k<1)k=180;out.push(p.slice(0,k+1));p=p.slice(k+1).trim()}if(p)out.push(p)});return out}
+function stopSay(){sayTok++;clearInterval(keepT);if(TTS)TTS.cancel();if(sayBtn){sayBtn.setAttribute('aria-pressed','false');const sp=sayBtn.querySelector('span');if(sp)sp.textContent=sayBtn.dataset.lab||'Ouvir';sayBtn=null}}
+function speakList(parts,btn){const tok=++sayTok;let i=0;const next=()=>{if(tok!==sayTok)return;if(i>=parts.length){if(sayBtn===btn)stopSay();return}const u=new SpeechSynthesisUtterance(parts[i++]);u.lang='pt-BR';if(voice){u.voice=voice;u.lang=voice.lang}u.rate=VZ.r;u.pitch=VZ.p;u.volume=1;u.onend=next;u.onerror=ev=>{if(ev.error==='interrupted'||ev.error==='canceled')return;next()};TTS.speak(u)};
+ next();if(!/Android/i.test(navigator.userAgent)){keepT=setInterval(()=>{if(tok!==sayTok){clearInterval(keepT);return}if(TTS.speaking&&!TTS.paused){TTS.pause();TTS.resume()}},10000)}}
+function noVoice(btn){if(!btn.nextElementSibling||!btn.nextElementSibling.classList.contains('saymsg')){btn.insertAdjacentHTML('afterend','<p class="saymsg">Este app não tem voz. Copie o link e cole no Chrome para ouvir. <button class="x cpl" type="button">Copiar link</button></p>');const c=btn.nextElementSibling.querySelector('.cpl');c.onclick=()=>{const u=location.hostname.endsWith('github.io')?location.href:'https://claude.ai/artifact/GRf8mqtx5Lrm5bSKAdLF7G';(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>{c.textContent='Link copiado'},()=>{c.outerHTML='<b style="user-select:all">'+u+'</b>'})}}}
+function say(btn){const was=sayBtn===btn;const busy=TTS&&(TTS.speaking||TTS.pending);stopSay();if(was)return;
+ if(!TTS||typeof SpeechSynthesisUtterance==='undefined'){noVoice(btn);return}
+ const src=btn.dataset.src;let el=null;try{el=src==='details'?btn.closest('details'):src==='parent'?btn.parentElement.parentElement:document.querySelector(src)}catch(e){}if(!el)el=btn.closest('details,.panel,section');if(!el)return;
+ const parts=chunks(textOf(el));if(!parts.length)return;
+ btn.dataset.lab=btn.dataset.lab||(btn.querySelector('span')?btn.querySelector('span').textContent:'Ouvir');btn.setAttribute('aria-pressed','true');const sp=btn.querySelector('span');if(sp)sp.textContent='Parar';sayBtn=btn;
+ if(!voice)pickV();if(busy)setTimeout(()=>{if(sayBtn===btn)speakList(parts,btn)},120);else speakList(parts,btn)}
+/* --- botão Ouvir automático em todas as partes --- */
+const SPK2='<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>';
+let autoN=0;const sbtn=src=>'<button class="say sayauto" type="button" data-src="'+src+'">'+SPK2+'<span>Ouvir</span></button>';
+const needId=el=>{if(!el.id)el.id='ouv'+(++autoN);return '#'+el.id};
+function addSays(root){root=root||document;
+ root.querySelectorAll('details').forEach(d=>{if(d.closest('#variant,.vbar,#vozBox'))return;if(d.querySelector('.say'))return;const sm=d.querySelector(':scope>summary');if(!sm)return;if((d.textContent||'').length<80)return;sm.insertAdjacentHTML('afterend','<div class="sayrow">'+sbtn('details')+'</div>')});
+ root.querySelectorAll('.ehead').forEach(h=>{if(h.querySelector('.say'))return;h.insertAdjacentHTML('beforeend',sbtn(needId(h.parentElement)))});
+ const g=document.getElementById('simGuide');if(g&&!g.hidden&&g.firstElementChild&&!g.querySelector(':scope>.sayrow'))g.insertAdjacentHTML('afterbegin','<div class="sayrow">'+sbtn('#simGuide')+'</div>');
+ root.querySelectorAll('.panel.fl,#extra>.panel,#calcBody .panel,#symOut>.panel,#symOut>div>.panel').forEach(p=>{if(p.querySelector('.say'))return;p.insertAdjacentHTML('afterbegin','<div class="sayrow">'+sbtn(needId(p))+'</div>')});
+ document.querySelectorAll('section.band[id]').forEach(sec=>{const h=sec.querySelector('h2');if(!h||sec.querySelector(':scope h2 + .say, :scope .hrow .say')||h.nextElementSibling&&h.nextElementSibling.classList.contains('say'))return;if(h.closest('.hrow')&&h.closest('.hrow').querySelector('.say'))return;h.insertAdjacentHTML('afterend',sbtn('#'+sec.id))})}
+let addT=null;new MutationObserver(()=>{clearTimeout(addT);addT=setTimeout(()=>addSays(),150)}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden']});setTimeout(()=>addSays(),300);
+/* --- ajuste da voz --- */
+function fillVoz(){const sel=document.getElementById('vozSel');if(!sel)return;const v=ptVoices();sel.innerHTML=v.length?v.map(x=>'<option value="'+esc(x.name)+'"'+(voice&&voice.name===x.name?' selected':'')+'>'+esc(x.name)+(x.localService?'':' (online)')+'</option>').join(''):'<option value="">Voz padrão do celular</option>'}
+document.body.insertAdjacentHTML('beforeend','<button id="vozBtn" type="button" aria-label="Ajustar a voz">🎧 Voz</button><div id="vozBox" class="panel" hidden role="dialog" aria-label="Ajustar a voz"><div class="hrow"><h3 style="margin:0">🎧 Ajustar a voz</h3><button class="x" id="vozX" type="button">Fechar ✕</button></div><label>Voz<select id="vozSel"></select></label><label>Velocidade <b id="vozRv"></b><input id="vozR" type="range" min=".6" max="1.3" step=".05"></label><label>Tom (mais baixo = mais grave) <b id="vozPv"></b><input id="vozP" type="range" min=".5" max="1.3" step=".05"></label><div class="hrow" style="justify-content:flex-start"><button class="say" id="vozT" type="button" data-src="#vozDemo">'+SPK2+'<span>Testar</span></button><button class="x" id="vozD" type="button">Voltar ao padrão</button></div><p id="vozDemo" hidden>Olá. Esta é a voz que vai ler o conteúdo do site. Ajuste a velocidade e o tom até ficar confortável no fone.</p><details><summary>A voz continua aguda? Troque no celular</summary><p style="font-size:15px">O site só pode usar as vozes instaladas no celular. Para ter uma voz masculina, mais grave:</p><ol style="font-size:15px"><li>Abra <b>Configurações</b> do Android e procure <b>Saída de texto para voz</b> (ou "Conversão de texto em voz").</li><li>Em <b>Mecanismo preferencial</b>, deixe <b>Serviços de voz do Google</b> (ou Speech Recognition and Synthesis from Google).</li><li>Toque na engrenagem ⚙️ ao lado, depois em <b>Instalar dados de voz</b> → <b>Português (Brasil)</b>.</li><li>Escolha outra voz da lista (teste cada uma; há vozes masculinas) e baixe com Wi-Fi.</li><li>Feche e abra o Chrome de novo, volte aqui e toque em <b>Testar</b>.</li></ol><p style="font-size:15px">No iPhone: Ajustes → Acessibilidade → Conteúdo Falado → Vozes → Português (Brasil) → escolha uma voz masculina (ex.: "Felipe") e baixe a versão Melhorada.</p></details></div>');
+{const B=document.getElementById('vozBtn'),X=document.getElementById('vozBox'),R=document.getElementById('vozR'),Pp=document.getElementById('vozP'),S=document.getElementById('vozSel');
+ const show=()=>{R.value=VZ.r;Pp.value=VZ.p;document.getElementById('vozRv').textContent=Math.round(VZ.r*100)+'%';document.getElementById('vozPv').textContent=Math.round(VZ.p*100)+'%'};
+ B.onclick=()=>{X.hidden=!X.hidden;if(!X.hidden){pickV();show()}};document.getElementById('vozX').onclick=()=>{X.hidden=true;stopSay()};
+ R.oninput=()=>{VZ.r=+R.value;saveVZ();show()};Pp.oninput=()=>{VZ.p=+Pp.value;saveVZ();show()};S.onchange=()=>{VZ.v=S.value;saveVZ();pickV()};
+ document.getElementById('vozD').onclick=()=>{VZ={v:'',r:.9,p:.8};saveVZ();pickV();show()};show();fillVoz()}
 document.addEventListener('click',e=>{const b=e.target.closest('.say');if(b){e.preventDefault();e.stopPropagation();say(b)}},true);
 let FK=null;
 function openF(k,m){FK=k;const c=EC[k],f=FT[k];let i=Math.max(0,f.t.findIndex(t=>t.m===m));const sh=$('#sheet');
